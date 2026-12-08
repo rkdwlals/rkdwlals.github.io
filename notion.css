@@ -48,6 +48,7 @@ img { max-width: 100%; }
 }
 .n-crumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .n-crumb a { text-decoration: none; color: var(--muted); }
+.n-top-links { display: flex; gap: 14px; }
 .n-top-link { text-decoration: none; color: var(--muted); font-size: 14px; }
 
 /* cover + page */
