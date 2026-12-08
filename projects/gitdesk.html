@@ -35,12 +35,51 @@
 
 <h2 class="n-h2">개발</h2>
 <ul class="n-list">
-<li>Unity에서 플레이어가 작성한 코드를 서버로 보내 실행하고 채점하는 정답 시스템을 만들었습니다.</li>
-<li>코드 실행과 채점을 맡는 Flask 서버를 작성했습니다.</li>
-<li>GPT를 연결해, 채점 결과에 대한 피드백이 상사의 메신저 메시지로 오게 했습니다.</li>
+<li>게임 속 코드 편집기에서 Test 버튼을 누르면, 작성한 코드를 <code>UnityWebRequest</code>로 Flask 채점 서버에 POST로 보냅니다.</li>
+<li>서버는 받은 코드 앞에 테스트 입력을 넣어 파일로 저장한 뒤 별도 프로세스(<code>subprocess</code>)로 실행하고, 출력이 기대값과 같은지 비교해 채점합니다.</li>
+<li>실행 오류는 오류 메시지를, 5초 안에 끝나지 않는 코드는 “실행 시간 초과”를 결과로 돌려줘 서버가 멈추지 않게 했습니다.</li>
+<li>채점 결과 문구를 상사의 말투(“이번 신입이 에이스네 잘했어요”)로 만들고, 같은 코드를 GPT(<code>gpt-3.5-turbo</code>)에 보내 문제점과 개선점을 받아 함께 돌려줍니다.</li>
+<li>Unity에서 서버 응답 JSON을 받아 “채점 결과”와 “AI 피드백” 두 개의 메시지로 메신저에 추가했습니다.</li>
 </ul>
-<p class="callout"><span aria-hidden="true" class="callout-icon">👥</span>팀원 담당: 메신저 화면, 컴퓨터 화면 전환 그림, 상점</p>
+<pre class="n-code"><code># server.py (Flask): 코드 실행과 채점
+with open("user_code.py", "w", encoding="utf-8") as f:
+    f.write(f"input = {test_input}\n")   # 테스트 입력 삽입
+    f.write(user_code)
 
+try:
+    result = subprocess.check_output(
+        ["python", "user_code.py"],
+        stderr=subprocess.STDOUT, timeout=5)
+    output = result.decode().strip()
+except subprocess.CalledProcessError as e:
+    output = f"실행 오류: {e.output.decode()}"
+except subprocess.TimeoutExpired:
+    output = "실행 시간 초과"
+
+if output == expected_output:
+    judgement = "이번 신입이 에이스네 잘했어요"
+else:
+    judgement = f"신입이라 그런 지 실수했나보네. (출력값:{output})"
+ai_feedback = analyze_code_with_ai(user_code)   # GPT 피드백</code></pre>
+<pre class="n-code"><code>// CodeTestManager.cs (Unity): 결과를 메신저 메시지로
+void OnCodeEvaluated(string resultText, string aiFeedback)
+{
+    MessengerManager messenger = FindObjectOfType&lt;MessengerManager&gt;();
+    int startIndex = messenger.currentMessages.Count;
+
+    messenger.AddMessage("채점 결과", resultText, true);
+    messenger.AddMessage("AI 피드백", aiFeedback, false);
+
+    // 새로 추가된 메시지부터 메신저에 출력
+    messenger.StartCoroutine(
+        messenger.SequentialChatboxCreationFromIndex(startIndex));
+}</code></pre>
+<p class="callout"><span aria-hidden="true" class="callout-icon">ℹ️</span>저장소의 server.py는 Unity 소스와 다른 시점의 코드라 주소와 필드가 조금 다릅니다(자세한 내용은 GitHub README).</p>
+<p class="callout"><span aria-hidden="true" class="callout-icon">👥</span>팀원 담당: 메신저 화면, 컴퓨터 화면 전환 그림, 상점, 코드 편집기, 메신저 메시지 출력</p>
+
+<h2 class="n-h2">기술적 문제와 해결</h2>
+<p><strong>문제</strong> 플레이어가 입력한 코드를 JSON으로 받아오는 과정에서, 코드에 입력한 들여쓰기와 줄바꿈이 적용되지 않은 채로 답이 들어왔습니다.</p>
+<p><strong>해결</strong> 이 문제를 찾아 코드 편집기에 Tab 키 들여쓰기 기능을 넣자고 제안했고, 팀원이 편집기에 구현했습니다. Tab 키를 누르면 탭 문자 대신 공백 4칸이 들어갑니다. 이 기능이 없을 때는 플레이어가 스페이스바를 4번씩 눌러 들여쓰기를 직접 맞춰야 했습니다.</p>
 
   </div>
   <nav class="n-pager"><a href="porta.html">← Parry Paws</a><a href="invite.html">Invite →</a></nav>
