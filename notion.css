@@ -177,3 +177,93 @@ img { max-width: 100%; }
 .n-pitch ul { margin: 0; padding-left: 1.1em; font-size: 15px; }
 .n-pitch li { margin: 2px 0; }
 @media (max-width: 720px) { .n-pitch-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* ===== 2026-12 개편: 게임·AI 카테고리 ===== */
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--bg); padding: 8px 12px; }
+.skip-link:focus { left: 8px; top: 8px; }
+a:focus-visible, .n-card:focus-visible, summary:focus-visible { outline: 2px solid #2383e2; outline-offset: 2px; border-radius: 4px; }
+.n-sec-no { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; color: var(--muted); margin: 56px 0 0; text-transform: uppercase; }
+.n-sec-no + .n-h1 { margin-top: 2px; }
+.n-sec-lead { color: var(--muted); margin: 6px 0 16px; font-size: 15px; }
+.n-sub { font-size: 15.5px; color: var(--muted); margin: -6px 0 14px; }
+
+/* 카테고리 바로가기 */
+.n-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; padding: 0; list-style: none; }
+.n-jump a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 1px var(--line); }
+.n-jump a:hover { background: var(--hover); }
+.n-jump .j-game { background: var(--c-blue-soft); }
+.n-jump .j-ai { background: var(--c-purple); }
+.n-jump .j-sound { background: var(--c-orange); }
+
+/* 두 축 역량 */
+.n-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0 8px; }
+.n-axis { border-radius: 8px; padding: 14px 16px; box-shadow: 0 0 0 1px var(--line); }
+.n-axis.game { border-top: 4px solid #7aa7c7; }
+.n-axis.ai { border-top: 4px solid #a98bc4; }
+.n-axis.sound { grid-column: 1 / -1; border-top: 4px solid #e0a370; }
+.n-axis h3 { margin: 0 0 6px; font-size: 16px; }
+.n-axis ul { margin: 0; padding-left: 1.1em; font-size: 14.5px; }
+.n-axis li { margin: 3px 0; }
+.n-axis .stack { margin-top: 8px; }
+
+/* 대표 프로젝트 바로가기 */
+.n-feature { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.n-feature a { display: block; padding: 10px 12px; border-radius: 6px; text-decoration: none; box-shadow: 0 0 0 1px var(--line); font-size: 14px; height: 100%; }
+.n-feature a:hover { background: var(--hover); }
+.n-feature b { display: block; font-size: 15px; }
+.n-feature span { color: var(--muted); font-size: 13px; }
+
+/* 카드 공통 구획 */
+.n-card { position: relative; }
+.n-card-k { color: var(--muted); font-size: 12px; margin-right: 4px; }
+div.n-card { cursor: default; }
+div.n-card:hover { background: var(--bg); }
+.n-card-links { font-size: 13px; margin-top: 6px; }
+
+/* 핵심 지표 */
+.n-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.n-metric { border-radius: 6px; padding: 10px 12px; background: var(--code-bg); }
+.n-metric b { display: block; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.n-metric .k { display: block; font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+.n-metric .d { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+/* 연구 요약 블록 */
+.n-brief { border-radius: 8px; box-shadow: 0 0 0 1px var(--line); padding: 14px 16px; margin: 12px 0; }
+.n-brief h3 { margin: 0 0 4px; font-size: 16.5px; }
+.n-brief .meta { color: var(--muted); font-size: 13.5px; margin-bottom: 8px; }
+.n-brief dl { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; margin: 0; font-size: 14.5px; }
+.n-brief dt { color: var(--muted); }
+.n-brief dd { margin: 0; }
+.n-brief .lim { color: var(--muted); }
+
+/* 흐름도 */
+.n-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; list-style: none; padding: 0; margin: 12px 0; }
+.n-flow li { flex: 1 1 140px; background: var(--code-bg); border-radius: 6px; padding: 10px 12px; font-size: 14px; position: relative; }
+.n-flow li b { display: block; font-size: 14.5px; }
+.n-flow li span { color: var(--muted); font-size: 13px; }
+.n-flow.col { flex-direction: column; }
+.n-flow.col li { flex: none; }
+.n-flow.col li + li::before { content: "↓"; position: absolute; top: -17px; left: 18px; color: var(--muted); font-size: 13px; }
+.n-flow.col { gap: 18px; }
+
+/* 기술 스택 */
+.n-skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.n-skill-col h3 { margin: 0 0 6px; font-size: 15.5px; }
+.n-skill-col ul { list-style: none; margin: 0; padding: 0; }
+.n-skill-col li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.n-skill-col li b { display: block; font-size: 14.5px; }
+.n-skill-col li span { color: var(--muted); }
+
+.n-table-wrap { overflow-x: auto; }
+.n-table.num td, .n-table.num th { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 960px) { .n-skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .n-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .n-axes, .n-feature, .n-skill-grid { grid-template-columns: minmax(0, 1fr); }
+  .n-brief dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .n-brief dd { margin-bottom: 6px; }
+  .n-top-links { gap: 10px; }
+  .n-top .hide-sm { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+[id] { scroll-margin-top: 56px; }

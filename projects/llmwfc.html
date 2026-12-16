@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="../notion.css">
 </head>
 <body>
-<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 | 클라이언트 개발자</a> / LLM–WFC 장애물 배치</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
+<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 포트폴리오</a> / LLM–WFC 장애물 배치</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
 <main class="n-page detail">
   <h1 class="n-title">LLM 기반 WFC 제약 생성을 통한 프롬프트 기반 장애물 배치</h1>
   <div class="n-props">
@@ -28,7 +28,7 @@
 <div class="n-prop"><div class="n-prop-k">한 줄 소개</div><div class="n-prop-v">말로 지시하면 규칙을 지키는 장애물 배치 초안을 만드는 도구</div></div>
 <div class="n-prop"><div class="n-prop-k">링크</div><div class="n-prop-v"><a href="https://github.com/rkdwlals/WFC-LLM" target="_blank" rel="noopener">GitHub에서 코드·실험 데이터 보기</a></div></div>
   </div>
-  <a class="n-back" href="../index.html#projects">◀ 돌아가기</a>
+  <a class="n-back" href="../index.html#ai">◀ 돌아가기</a>
   <div class="media">
 <img alt="Unity 데모 화면. 왼쪽 패널에 자연어 명령과 LLM이 뽑은 구역별 밀도·종류 가중치가 있고, 오른쪽에 명령 없이 WFC만 쓴 맵과 LLM 제약을 넣은 맵이 나란히 있다. 제안 기법 맵은 북서쪽과 남동쪽 연못 주변에 수풀이 몰려 있고 가운데가 비어 있다." class="media-img" height="840" loading="lazy" src="../assets/img/wfc-demo.jpg" width="2000"/>
 <p class="media-note">Unity 데모. 명령 “수풀 비중 높게 가고, 서북쪽이랑 동남쪽 연못 부근에 몰아 줘. 가운데랑 남서쪽은 널찍하게 비우고 나머지 장애물은 띄엄띄엄”을 LLM이 북서·동·남동 ‘높음’, 수풀 ×3.0으로 바꿨습니다. 왼쪽은 명령 없이 WFC만 쓴 맵, 오른쪽은 같은 seed에 제약을 넣은 맵이며 상단에 경로 확보·인접 규칙 위반 0칸·지형 침범 0칸 검사 결과가 표시됩니다.</p>
@@ -44,6 +44,83 @@
 <li>8GB GPU에서 도는 공개 모델 3종을 파일럿으로 비교해, 형식을 모두 지키고 가장 빠른 gemma4:e4b를 골랐습니다.</li>
 <li>WFC 단독, LLM 직접 생성, 키워드 규칙 변환과 같은 목표 맵 20개로 비교했습니다. 구역 밀도 오차는 WFC 단독 대비 47%, 처음 보는 말투에서는 키워드 규칙 대비 37% 줄었고(Wilcoxon, Holm 보정 p&lt;0.01), 인접 규칙·지형 침범 위반은 0/2,400이었습니다.</li>
 </ul>
+<h2 class="n-h2" id="problem">기존 방식의 문제점</h2>
+<ul class="n-list">
+<li><b>LLM이 맵을 직접 생성</b>: 이 연구의 비교 실험(B1)에서 형식 준수 0%, 금지 위치(물 위 등) 위반 맵 65%, 경로 확보 63%였습니다. 규칙을 지켜야 하는 배치를 LLM에 통째로 맡기기 어렵습니다.</li>
+<li><b>키워드 규칙 변환</b>: “북쪽”, “빽빽하게” 같은 단어 사전으로 명령을 제약으로 바꾸는 방식은, 사전을 만들 때 보지 못한 말투(구어체, 기획서체)에서 오차가 커졌습니다.</li>
+<li><b>WFC 단독</b>: 규칙은 지키지만 명령을 반영하지 못합니다.</li>
+</ul>
+
+<h2 class="n-h2" id="architecture">시스템 구조: LLM과 WFC의 역할 분리</h2>
+<ol class="n-flow">
+<li><b>자연어 명령</b><span>예: “가운데는 비우고 북쪽은 빽빽하게”</span></li>
+<li><b>LLM (Ollama)</b><span>3×3 구역 밀도, 종류 배수, 경로 필수 여부를 JSON으로</span></li>
+<li><b>스키마 검사</b><span>허용 안 된 값은 실패, 빠진 구역은 mid, 범위 밖 배수는 잘라 씀</span></li>
+<li><b>WFC 배치</b><span>고정 칸 → 경로 선확보(다익스트라) → 가중치 → 확정·전파</span></li>
+<li><b>맵 + 지표</b><span>구역 밀도 오차, 위반, 경로 확보 계산</span></li>
+</ol>
+<p>LLM은 맵을 직접 그리지 않고 제약만 만듭니다. 그래서 인접 규칙과 지형 침범은 LLM 출력과 상관없이 WFC가 지킵니다. 장애물 <b>양</b>은 구역 밀도가, 장애물 <b>종류</b>는 종류 배수가 맡도록 나눴습니다(아래 문제 2).</p>
+
+<h2 class="n-h2" id="experiment">실험 설계와 결과</h2>
+<h3 class="n-h3">실험 데이터 구성</h3>
+<ul class="n-list">
+<li><b>목표 맵 20개</b>: 밀도 패턴과 장애물 종류 조합을 바꿔 이 시스템의 WFC로 생성 (정답 파라미터를 알고 있는 맵)</li>
+<li><b>명령어</b>: 정답을 모르는 별도 AI 에이전트(Claude Sonnet)가 목표 맵 그림만 보고 작성, 숫자는 쓰지 않음
+  <ul>
+  <li>서술형(D): 레벨 디자이너처럼 1~3문장 · 명시형(X): 구역·종류를 직접 명시</li>
+  <li>새 문체(보류 시험셋): 키워드 규칙 사전을 고정한 뒤에 새로 작성한 구어체(H1), 기획서체(H2)</li>
+  </ul></li>
+<li><b>규모</b>: 명령 유형 4개 × 목표 20개 × 3회 = LLM 응답 240개, 응답마다 seed 10개로 생성해 <b>조건당 맵 2,400장</b></li>
+<li><b>모델</b>: 8GB GPU에서 도는 공개 모델 3종(exaone3.5:7.8b, gemma4:e4b, qwen3.5:9b) 파일럿 후 gemma4:e4b 선택</li>
+</ul>
+
+<h3 class="n-h3">비교 대상</h3>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>조건</th><th>내용</th></tr></thead>
+<tbody>
+<tr><td class="nowrap">B0</td><td>WFC 단독 (LLM 없음, 기본값)</td></tr>
+<tr><td class="nowrap">B1</td><td>LLM이 맵을 직접 생성</td></tr>
+<tr><td class="nowrap">B2</td><td>키워드 규칙으로 명령을 제약으로 변환 (LLM 없음)</td></tr>
+<tr><td class="nowrap">A1, A3</td><td>제안 기법에서 구역 밀도 / 보정 힌트를 뺀 절제 실험</td></tr>
+<tr><td class="nowrap">제안 (Zero-shot, Few-shot)</td><td>LLM → JSON 제약 → WFC</td></tr>
+<tr><td class="nowrap">상한</td><td>정답 파라미터를 그대로 넣은 경우</td></tr>
+</tbody></table></div>
+
+<h3 class="n-h3">평가 지표 정의와 핵심 결과</h3>
+<div class="n-metrics">
+<div class="n-metric"><b>47%↓</b><span class="k">구역 밀도 오차</span><span class="d">서술형 명령, 목표 20개 평균. WFC 단독 0.201 → 제안 0.107 (Holm 보정 p = 0.004)</span></div>
+<div class="n-metric"><b>약 37%↓</b><span class="k">처음 보는 문체</span><span class="d">키워드 규칙 대비. 구어체 0.193 → 0.123(36%), 기획서체 0.201 → 0.124(38%), p = 0.004, 0.005</span></div>
+<div class="n-metric"><b>98.0%</b><span class="k">경로 확보율</span><span class="d">출발–도착 경로가 있는 맵 비율, 제안 기법 2,400장. 경로 선확보를 빼면 26.1%</span></div>
+<div class="n-metric"><b>0 / 2,400</b><span class="k">인접 규칙·지형 침범 위반</span><span class="d">WFC 구현이 보장하는 성질이라 성능 지표로 해석하지 않음</span></div>
+</div>
+<ul class="n-list">
+<li><b>구역 밀도 오차(region MAE)</b>: 맵을 3×3 구역으로 나눠 구역별 장애물 밀도를 구하고, 목표 맵과의 차이(절댓값)를 평균한 값. 낮을수록 명령의 공간 배치를 잘 따른 것입니다.</li>
+<li><b>경로 확보율</b>: 출발점에서 도착점까지 이동 가능한 경로가 있는 맵의 비율. 남은 2%는 LLM이 ‘경로 필수 아님’을 출력한 응답 5개에서 나왔고, 이 값을 true로 고정하면 100%입니다.</li>
+<li><b>위반</b>: 인접 규칙을 어기거나 물·다리 같은 지형을 침범한 칸이 있는 맵의 수.</li>
+</ul>
+
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>명령 유형</th><th>B0 WFC 단독</th><th>B2 키워드 규칙</th><th>제안 (Zero-shot)</th><th>상한</th></tr></thead>
+<tbody>
+<tr><td>서술형</td><td>0.201</td><td>0.109</td><td><b>0.107</b></td><td>0.046</td></tr>
+<tr><td>명시형</td><td>0.201</td><td><b>0.054</b></td><td>0.057</td><td>0.046</td></tr>
+<tr><td>새 문체 · 구어체</td><td>0.201</td><td>0.193</td><td><b>0.123</b></td><td>0.046</td></tr>
+<tr><td>새 문체 · 기획서체</td><td>0.201</td><td>0.201</td><td><b>0.124</b></td><td>0.046</td></tr>
+</tbody></table></div>
+<p class="media-note">구역 밀도 오차, 목표 20개 평균, 낮을수록 좋음.</p>
+
+<figure class="n-fig">
+<img src="../assets/img/wfc-compare.jpg" alt="목표 맵 T01과 기획서체 명령에 따른 조건별 생성 결과 4장. 목표 맵, LLM 없는 기본값(region_mae 0.1508), 키워드 규칙(0.1694), 제안 기법(0.1058). 제안 기법 맵이 목표 맵처럼 북쪽에 바위가 몰려 있다." loading="lazy" decoding="async" width="1400" height="1006">
+<figcaption>목표 맵 T01과 기획서체(H2) 명령에 따른 조건별 생성 결과(seed 100). 노란 선은 최단 경로. 예시는 사전에 정한 규칙으로 골랐습니다.</figcaption>
+</figure>
+
+<h3 class="n-h3">통계적 검증</h3>
+<ul class="n-list">
+<li>목표 맵별 쌍체 Wilcoxon 부호순위 검정, 여러 비교에 대한 Holm 보정, bootstrap 신뢰구간을 사용했습니다.</li>
+<li>사전을 만들 때 본 서술형·명시형 명령에서는 키워드 규칙과 유의한 차이가 없었습니다(Holm 보정 p = 1.0). 숫자나 구역이 명시된 명령에는 LLM이 꼭 필요하지 않았다는 뜻입니다.</li>
+<li>LLM의 이점은 <b>처음 보는 말투</b>에서 나타났습니다.</li>
+</ul>
+
 <h2 class="n-h2">기술적 문제와 해결</h2>
 
 <h3 class="n-h3">1. 재시도로는 길이 확보되지 않았다</h3>
@@ -62,7 +139,14 @@
 <p><strong>확인</strong> 네 가지 방식을 seed 200개로 비교했습니다. 무작위성을 넣은 세 방식은 모두 서로 다른 길 200개를 만들었고, 길끼리 겹치는 정도(Jaccard 평균)도 0.12로 같았습니다. 같은 무작위 비용을 주면 A*와 다익스트라는 200번 모두 같은 길을 냈습니다. 다양성을 만든 것은 알고리즘이 아니라 무작위성이었습니다.</p>
 <p><strong>결정</strong> 32×32 맵에서는 결과가 같으므로, 휴리스틱을 따로 정할 필요가 없는 다익스트라를 썼습니다. A*가 탐색한 칸은 더 적었지만(774 대 911), 맵이 커지거나 실시간 생성이 필요할 때의 차이는 검증하지 않았습니다.</p>
 
-<p class="callout"><span aria-hidden="true" class="callout-icon">👥</span>한계: 목표 맵을 이 시스템의 WFC로, 실험 명령을 AI로 만들었기 때문에 사람이 만든 맵과 레벨 디자이너의 실제 명령으로 다시 검증해야 합니다.</p>
+<h2 class="n-h2" id="limits">한계와 향후 개선 방향</h2>
+<ul class="n-list">
+<li><b>실제 사용자 명령 평가 부족</b>: 실험 명령을 AI 에이전트가 작성했습니다. 레벨 디자이너가 실제로 쓰는 명령으로는 아직 평가하지 않았습니다.</li>
+<li><b>목표 맵의 출처</b>: 목표 맵을 이 시스템의 WFC로 만들었기 때문에, “같은 생성기의 정답 파라미터를 자연어에서 근사해 복원할 수 있는가”를 확인한 것입니다. 사람이 만든 맵에 대해서는 확인하지 않았습니다.</li>
+<li><b>지표의 타당성</b>: 구역 밀도 오차가 사람이 느끼는 “명령을 잘 따랐는가”와 얼마나 맞는지는 확인하지 않았습니다.</li>
+<li><b>선행 연구</b>: 텍스트를 언어 모델로 WFC 제약으로 바꾸는 구조는 TileGPT 등 선행 연구에 이미 있습니다. 이 프로젝트의 새로움은 구조에 있지 않으며, 같은 구조를 비교 조건과 통계 검정으로 검증한 작업입니다.</li>
+<li><b>다음 단계</b>: 사람이 만든 맵, 실제 디자이너 명령, 사람이 결과를 채택·거절한 판단으로 지표를 다시 검증하는 것.</li>
+</ul>
 
 
   </div>

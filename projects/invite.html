@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="../notion.css">
 </head>
 <body>
-<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 | 클라이언트 개발자</a> / Invite</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
+<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 포트폴리오</a> / Invite</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
 <main class="n-page detail">
   <h1 class="n-title">Invite</h1>
   <div class="n-props">
@@ -29,7 +29,7 @@
 <div class="n-prop"><div class="n-prop-k">한 줄 소개</div><div class="n-prop-v">NPC와 대화하며 미니게임 세 가지를 푸는 2D 게임</div></div>
 <div class="n-prop"><div class="n-prop-k">링크</div><div class="n-prop-v"><a href="https://github.com/rkdwlals/Invite" target="_blank" rel="noopener">GitHub에서 코드 보기</a></div></div>
   </div>
-  <a class="n-back" href="../index.html#projects">◀ 돌아가기</a>
+  <a class="n-back" href="../index.html#game">◀ 돌아가기</a>
   <div class="media">
 
 <video controls="" playsinline="" poster="../assets/img/invite-poster.jpg" preload="metadata">
@@ -52,6 +52,43 @@
 </ul>
 <p class="callout"><span aria-hidden="true" class="callout-icon">👥</span>팀원 담당: 시작 화면, 카드 게임 UI</p>
 
+
+<h2 class="n-h2" id="flow">게임 진행 흐름</h2>
+<p>개별 미니게임보다, 대화와 미니게임이 씬 전환으로 어떻게 이어지는지를 정리했습니다. 씬은 Start, Main, CardScene, PuzzleScene, SwordScene, End 6개입니다.</p>
+<ol class="n-flow">
+<li><b>Start</b><span>시작 화면 (팀원 담당)</span></li>
+<li><b>Main</b><span>이동·텔레포트로 방을 오가며 NPC 클릭</span></li>
+<li><b>대화</b><span>NPC별 대사를 한 글자씩 출력</span></li>
+<li><b>미니게임</b><span>대화가 끝나면 NPC에 맞는 씬으로 이동</span></li>
+<li><b>Main 복귀</b><span>성공하면 Main 씬을 다시 불러옴</span></li>
+<li><b>End</b><span>‘???’ NPC와의 대화가 끝나면 엔딩</span></li>
+</ol>
+
+<h3 class="n-h3">NPC별 대화 상태 관리</h3>
+<ul class="n-list">
+<li>NPC마다 <code>NPCData</code> 컴포넌트에 이름(<code>characterName</code>)과 대사 배열(<code>dialogueSentences</code>)을 두고, 대화 처리는 <code>DialogueManager</code> 하나가 맡습니다.</li>
+<li><code>DialogueManager</code>는 대화 중인지(<code>isDialogueActive</code>), 글자를 찍는 중인지(<code>isTyping</code>), 몇 번째 문장인지(<code>sentenceIndex</code>)를 상태로 가집니다.</li>
+<li>글자를 찍는 중에 클릭하면 코루틴을 멈추고 문장을 한 번에 보여 주고, 다 찍힌 상태에서 클릭하면 다음 문장으로 넘어갑니다. 문장이 남지 않으면 대화를 끝냅니다.</li>
+</ul>
+
+<h3 class="n-h3">대화 종료와 미니게임 진입</h3>
+<pre class="n-code"><code>// DialogueManager.EndDialogue(): 대화가 끝난 NPC의 이름으로 다음 씬 결정
+if (characterName == "(카드 게임 NPC)")      SceneManager.LoadScene("CardScene");
+else if (characterName == "(퍼즐 NPC)")     SceneManager.LoadScene("PuzzleScene");
+else if (characterName == "(검 NPC)")       SceneManager.LoadScene("SwordScene");
+else if (characterName == "???")            SceneManager.LoadScene("End");
+else Debug.LogWarning("Unknown character name: " + characterName);</code></pre>
+<p class="media-note">실제 코드에서는 NPC 이름 문자열로 비교합니다. 위에서는 이름을 역할로 바꿔 적었습니다.</p>
+
+<h3 class="n-h3">미니게임 성공·실패 처리</h3>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>미니게임</th><th>성공 조건</th><th>실패·오답 처리</th></tr></thead>
+<tbody>
+<tr><td>카드 게임</td><td>진짜 카드 4장을 정해진 순서(<code>correctOrder</code>)대로 카트에 넣으면 Main으로 복귀</td><td>순서가 틀리면 진행 순서를 처음으로 되돌림. 가짜 카드가 카트에 있는 동안 경고 문구 표시. 초기화 버튼으로 카드 위치와 카운트를 모두 리셋</td></tr>
+<tr><td>퍼즐 게임</td><td>클릭할 때마다 90도 회전하는 조각 6개가 모두 바로 서면 성공 문구 후 Main으로 복귀</td><td>실패 판정 없이 계속 돌려 맞추는 방식</td></tr>
+<tr><td>검 게임</td><td>진짜 검(태그 <code>Sword</code>)을 클릭하면 성공 문구 후 Main으로 복귀</td><td>가짜 검(태그 <code>NotSword</code>)을 클릭하면 오답 문구를 잠깐 띄웠다가 숨김</td></tr>
+</tbody></table></div>
+<p class="callout"><span aria-hidden="true" class="callout-icon">⚠️</span>한계: 어떤 미니게임을 이미 깼는지 기록하는 진행 데이터는 따로 두지 않았습니다. 미니게임 결과는 씬 전환(Main 복귀)으로만 이어집니다.</p>
 
 <h2 class="n-h2">사운드</h2>
 <p>게임 진행도에 맞춰 장면마다 BGM을 따로 정했습니다. 스팀펑크 분위기에 맞춰 어두운 재즈를 기본으로 두고, 초반은 느린 템포와 낮은 현악기로 스산하게, 마지막 수수께끼는 빠른 템포와 높은 관악기로 긴장감 있게 만들었습니다.</p>
