@@ -76,7 +76,7 @@ else
 <p>패링은 <b>입력</b>, <b>판정 시간</b>, <b>성공 판정</b>, <b>성공 연출</b> 네 단계로 나눴습니다. 아래 내용은 공개 저장소의 <code>PlayerController.cs</code>, <code>ArrowProjectile.cs</code>, <code>NinjaShuriken.cs</code> 기준입니다.</p>
 <ol class="n-flow col">
 <li><b>1. 입력 (Q)</b><span>패링 애니메이션 트리거를 켜고 판정 창을 엽니다. 이 시점에는 소리와 이펙트를 내지 않습니다.</span></li>
-<li><b>2. 판정 시간 관리</b><span><code>isParrying = true</code>, <code>parryEndTime = Time.time + parryDuration</code>. 매 프레임 <code>UpdateParryState()</code>가 시간이 지나면 판정을 닫습니다. <code>parryDuration</code>은 Inspector에서 바꿀 수 있는 값이고 기본값은 0.2초입니다.</span></li>
+<li><b>2. 판정 시간 관리</b><span><code>isParrying = true</code>, <code>parryEndTime = Time.time + parryDuration</code>. 매 프레임 <code>UpdateParryState()</code>가 시간이 지나면 판정을 닫습니다. <code>parryDuration</code>은 Inspector에서 바꿀 수 있는 값이고, 플레이 테스트로 0.2초를 골랐습니다(아래 기술적 문제와 해결).</span></li>
 <li><b>3. 성공 판정 (투사체 쪽)</b><span>화살·표창이 플레이어에 닿았을 때 <code>player.IsParrying</code>을 확인해, 참이면 반사하고 아니면 데미지를 줍니다.</span></li>
 <li><b>4. 성공 연출</b><span>투사체가 <code>player.OnParrySuccess()</code>를 호출하면 패링 소리와 패링 전용 이펙트(VFX Animator)를 재생합니다.</span></li>
 </ol>
@@ -127,8 +127,26 @@ public void PlayParry() =&gt; PlayClip(parryClip, 1f);</code></pre>
 <p class="callout"><span aria-hidden="true" class="callout-icon">🎧</span>소리 출처: 효과음은 직접 만든 것과 라이브러리 소스를 함께 사용, BGM은 Suno AI로 생성, 레벨 선택 화면 BGM은 에셋 팩 ‘2D Dimensions’에 포함된 음원.</p>
 
 <h2 class="n-h2">기술적 문제와 해결</h2>
+<h3 class="n-h3">1. 패링 판정과 이펙트 타이밍이 맞지 않았다</h3>
 <p><strong>문제</strong> 패링 판정 타이밍과 패링 이펙트가 나오는 타이밍이 맞지 않았습니다.</p>
-<p><strong>해결</strong> 직접 플레이하면서 판정 타이밍과 이펙트 타이밍을 하나씩 조정해 맞췄습니다.</p>
+<p><strong>해결</strong> 직접 플레이하면서 <b>판정 시간</b>과 <b>패링 애니메이션 재생 속도</b>를 함께 고쳐 맞췄습니다.</p>
+
+<h3 class="n-h3">2. 판정 시간 0.2초를 정한 과정</h3>
+<p><strong>방법</strong> 수업 시연 상황을 가정하고 직접 플레이하며 판정 시간을 바꿔 비교했습니다.</p>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>판정 시간</th><th>플레이해 보니</th></tr></thead>
+<tbody>
+<tr><td class="nowrap">0.1초</td><td>타이밍을 맞추기 어려워 시연 난이도가 너무 높았음</td></tr>
+<tr><td class="nowrap"><b>0.2초</b></td><td>채택</td></tr>
+<tr><td class="nowrap">0.3초</td><td>화살에 이미 맞은 판정이 난 뒤에도 화살이 튕겨 나가는 문제가 생김</td></tr>
+</tbody></table></div>
+
+<h3 class="n-h3">3. 포트폴리오 영상 녹화 전 다시 점검하며 고친 문제</h3>
+<p>2026년 10월, 포트폴리오용 플레이 영상을 녹화하기 전에 프로젝트를 다시 열어 점검했고, 아래 문제는 Claude(AI 코딩 도구)를 활용해 해결했습니다.</p>
+<ul class="n-list">
+<li><b>죽은 적이 계속 남아 있음</b>: 적이 죽은 뒤에도 콜라이더가 남아 있었고, 까마귀 시체가 사라지지 않았습니다. → 사망 시 콜라이더를 끄고, 까마귀 시체는 1.5초 뒤 0.5초 동안 서서히 사라지게 했습니다.</li>
+<li><b>효과음이 찢어짐(클리핑)</b>: 원본 피크가 0 ~ -1.4 dBFS로 높은 클립(공격 3·4, 파워 공격, 패링, 피격, 사망)이 있었습니다. → 클립별 기본 볼륨을 낮춰 피크가 약 -6 dBFS가 되게 하고, 피크가 이미 낮은 클립은 그대로 뒀습니다.</li>
+</ul>
 
 
   </div>
