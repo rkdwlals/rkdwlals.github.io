@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAE 기반 유전자 발현 데이터 생성 | 강지민</title>
+<meta name="description" content="STRING PPI 네트워크 제약과 posterior 기반 샘플링으로 VAE의 분산·상호작용 구조 재현을 개선한 1인 연구">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="강지민 포트폴리오">
+<meta property="og:title" content="VAE 기반 유전자 발현 데이터 생성 | 강지민">
+<meta property="og:description" content="STRING PPI 네트워크 제약과 posterior 기반 샘플링으로 VAE의 분산·상호작용 구조 재현을 개선한 1인 연구">
+<meta property="og:url" content="https://rkdwlals.github.io/projects/vae.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../notion.css">
+</head>
+<body>
+<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 포트폴리오</a> / VAE 유전자 발현 데이터 생성</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
+<main class="n-page detail">
+  <h1 class="n-title">VAE 기반 인공 유전자 발현 데이터 생성</h1>
+  <div class="n-props">
+<div class="n-prop"><div class="n-prop-k">기간</div><div class="n-prop-v">2025.12 – 2026.08</div></div>
+<div class="n-prop"><div class="n-prop-k">분류</div><div class="n-prop-v"><span class="n-tag c-blue">연구</span><span class="n-tag c-purple">생성 모델</span></div></div>
+<div class="n-prop"><div class="n-prop-k">형태</div><div class="n-prop-v">1인 개인 연구 · G-lamp 사업 · Immervis Lab 학부연구생</div></div>
+<div class="n-prop"><div class="n-prop-k">도구</div><div class="n-prop-v">Python, PyTorch, STRING DB</div></div>
+<div class="n-prop"><div class="n-prop-k">한 줄 소개</div><div class="n-prop-v">평균만 맞추던 VAE가 유전자별 분산과 유전자 간 상호작용 구조까지 재현하도록 개선한 연구</div></div>
+  </div>
+  <a class="n-back" href="../index.html#ai">◀ 돌아가기</a>
+  <div class="n-body">
+
+<div class="n-metrics">
+<div class="n-metric"><b>0.673 → 0.926</b><span class="k">Variance r</span><span class="d">Baseline VAE → 개선 모델</span></div>
+<div class="n-metric"><b>0.892 → 0.963</b><span class="k">PPI Edge Corr r</span><span class="d">Baseline VAE → 개선 모델</span></div>
+<div class="n-metric"><b>10 → 1,867</b><span class="k">PPI 매칭 유전자</span><span class="d">선택한 2,000개 중, ID 변환 전 → 후</span></div>
+<div class="n-metric"><b>57</b><span class="k">실제 샘플 수</span><span class="d">작은 표본이라는 한계</span></div>
+</div>
+
+<h2 class="n-h2" id="problem">해결하고자 한 문제</h2>
+<p>VAE로 인공(합성) 유전자 발현 데이터를 만드는 연구입니다. 기본(Baseline) VAE가 만든 데이터는 유전자별 평균은 거의 그대로 맞췄지만(Mean r 0.9998), 유전자별 분산(Variance r 0.673)과 유전자 간 상호작용 구조는 잃었습니다.</p>
+
+<h2 class="n-h2" id="cause">원인 분석</h2>
+<ul class="n-list">
+<li><b>복원 중심 loss</b>: 입력을 다시 만들어 내는 데 초점이 맞춰져 있어, 분산과 구조는 직접 학습 목표에 없었습니다.</li>
+<li><b>구조 제약 부재</b>: 유전자끼리 어떤 관계인지에 대한 정보가 모델에 없었습니다.</li>
+<li><b>prior 샘플링</b>: 생성할 때 표준 정규분포 N(0,1)에서 잠재 변수를 뽑아, 실제 데이터가 놓인 잠재 공간 영역과 어긋날 수 있었습니다.</li>
+</ul>
+
+<h2 class="n-h2" id="pipeline">데이터 전처리와 학습 구조</h2>
+<ol class="n-flow">
+<li><b>CPM + log2</b><span>샘플 간 깊이 차이 보정 후 로그 변환</span></li>
+<li><b>HVG 2,000개</b><span>분산 상위 2,000개 유전자 선택</span></li>
+<li><b>Z-score</b><span>유전자별 표준화</span></li>
+<li><b>AE 사전학습</b><span>오토인코더로 먼저 학습</span></li>
+<li><b>β-annealing VAE</b><span>KL 항 가중치 β를 점점 올리며 VAE 학습</span></li>
+</ol>
+
+<h2 class="n-h2" id="approach">제안한 접근</h2>
+<h3 class="n-h3">1. STRING PPI 네트워크 기반 loss</h3>
+<p>STRING DB의 PPI(단백질 상호작용) edge 70,572개를 smoothness loss 제약으로 추가해, 상호작용하는 유전자끼리의 관계가 생성 데이터에도 남도록 했습니다.</p>
+<h3 class="n-h3">2. Posterior 기반 샘플링</h3>
+<p>생성할 때 prior N(0,1) 대신 encoder의 posterior에서 잠재 변수를 뽑아, 실제 데이터가 있는 잠재 공간 영역에서 샘플을 만들었습니다.</p>
+
+<h2 class="n-h2" id="fix">기술적 문제와 해결: PPI loss가 0이었다</h2>
+<p><strong>문제</strong> PPI loss를 넣었는데 loss 값이 0이었습니다.</p>
+<p><strong>원인</strong> 발현 데이터는 Ensembl ID, STRING DB는 Gene Symbol을 써서, 선택한 유전자 2,000개 중 PPI 네트워크와 매칭된 것이 10개뿐이었습니다. 제약이 실제로는 거의 작동하지 않고 있었습니다.</p>
+<p><strong>해결</strong> ID 변환으로 두 체계를 맞춰 매칭을 1,867개까지 늘렸습니다.</p>
+
+<h2 class="n-h2" id="result">결과</h2>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>지표</th><th>Baseline VAE</th><th>개선 모델</th></tr></thead>
+<tbody>
+<tr><td>Mean r</td><td>0.9998</td><td class="muted">–</td></tr>
+<tr><td>Variance r</td><td>0.673</td><td><b>0.926</b></td></tr>
+<tr><td>PPI Edge Corr r</td><td>0.892</td><td><b>0.963</b></td></tr>
+</tbody></table></div>
+<p class="media-note">개선 모델 = PPI loss + posterior 기반 샘플링. Mean r은 Baseline에서 이미 0.9998이었던 값입니다.</p>
+
+<h2 class="n-h2" id="limits">한계와 향후 개선 방향</h2>
+<ul class="n-list">
+<li><b>표본 수</b>: 실제 샘플이 57개로 적습니다.</li>
+<li><b>고분산 유전자</b>: 분산이 큰 유전자에서는 여전히 분산을 실제보다 작게 추정하는 문제가 남아 있습니다.</li>
+<li><b>공개 범위</b>: 데이터셋 이름과 원본 데이터, 세부 실험 자료는 공개하지 않습니다.</li>
+</ul>
+
+  </div>
+  <nav class="n-pager"><a href="llmwfc.html">← LLM–WFC 장애물 배치</a><span></span></nav>
+</main>
+</body>
+</html>

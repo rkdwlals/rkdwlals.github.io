@@ -23,6 +23,7 @@
   <nav class="n-top-links" aria-label="빠른 이동">
     <a class="n-top-link" href="#game">Game</a>
     <a class="n-top-link" href="#ai">AI</a>
+    <a class="n-top-link" href="#uxqa">UX·QA</a>
     <a class="n-top-link hide-sm" href="#sound">Sound</a>
     <a class="n-top-link" href="assets/resume.pdf" download>이력서</a>
     <a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a>
@@ -45,52 +46,44 @@
     <div class="n-about">
       <p class="n-lead">게임 시스템을 구현하고, AI 기술로 제작 방식을 확장하는 개발자</p>
       <p class="n-text">Unity와 C#을 기반으로 다양한 게임 시스템을 구현했으며, Python과 LLM을 활용한 응용 시스템 개발 및 연구 경험을 보유하고 있습니다. 게임 개발과 AI 기술을 연결하는 문제 해결에 관심이 있습니다.</p>
-      <ul class="n-jump" aria-label="카테고리">
-        <li><a class="j-game" href="#game">🎮 Game Development</a></li>
-        <li><a class="j-ai" href="#ai">🤖 AI Development</a></li>
-        <li><a class="j-sound" href="#sound">🎧 Sound Design</a></li>
-        <li><a href="#research">📚 Research &amp; Activities</a></li>
-        <li><a href="#skills">🛠 Skills</a></li>
-      </ul>
     </div>
   </section>
 
-  <div class="n-axes">
-    <div class="n-axis game">
-      <h3>🎮 게임 개발</h3>
+  <div class="n-label">직무별로 보기</div>
+  <div class="n-tracks">
+    <div class="n-track game">
+      <a class="n-track-h" href="#game"><b>🎮 Game</b><span>Unity · C# · Gameplay</span></a>
       <ul>
-        <li>패링 판정·투사체 반사 전투 <span class="muted">(Parry Paws)</span></li>
-        <li>NPC 대화 → 미니게임 3종 → 씬 전환 흐름 <span class="muted">(Invite)</span></li>
-        <li>Unity 클라이언트 ↔ Flask 채점 서버 통신 <span class="muted">(GitDesk)</span></li>
-        <li>로블록스 총기·좀비 NPC <span class="muted">(room: 404)</span>, 멀티플레이 FPS 기능 추가 <span class="muted">(What-A-Scrub)</span></li>
+        <li><a href="projects/porta.html">Parry Paws</a> <span class="muted">패링 판정·투사체 반사</span></li>
+        <li><a href="projects/invite.html">Invite</a> <span class="muted">대화 → 미니게임 → 씬 전환</span></li>
+        <li><a href="projects/gitdesk.html">GitDesk</a> <span class="muted">Unity ↔ Flask 채점 서버</span></li>
       </ul>
-      <div class="stack"><span class="n-tag c-blue-soft">Unity</span><span class="n-tag c-blue-soft">C#</span><span class="n-tag c-blue-soft">Roblox · Luau</span><span class="n-tag c-blue-soft">UE5 Blueprint</span></div>
     </div>
-    <div class="n-axis ai">
-      <h3>🤖 AI 응용 · 연구</h3>
+    <div class="n-track ai">
+      <a class="n-track-h" href="#ai"><b>🤖 AI · Research</b><span>Python · PyTorch · LLM</span></a>
       <ul>
-        <li>자연어 명령 → JSON 제약 → WFC 배치 <span class="muted">(LLM–WFC, 1인 · 장려상)</span></li>
-        <li>GPT API 코드 피드백과 결정적 채점의 역할 분리 <span class="muted">(GitDesk)</span></li>
-        <li>VAE 기반 유전자 발현 데이터 생성, 3D 디퓨전 <span class="muted">(학부연구생 개인 연구)</span></li>
-        <li>얼굴 랜드마크·얼굴 검출 비전 과제 <span class="muted">(OpenCV, MediaPipe, InsightFace)</span></li>
+        <li><a href="projects/llmwfc.html">LLM–WFC</a> <span class="muted">자연어 → JSON 제약 → WFC</span></li>
+        <li><a href="projects/vae.html">VAE 유전자 발현 데이터</a> <span class="muted">PPI 제약 loss</span></li>
+        <li><a href="#uv">UV 자동 보정</a> <span class="muted">KICS 2026 논문</span></li>
       </ul>
-      <div class="stack"><span class="n-tag c-purple">Python</span><span class="n-tag c-purple">Ollama</span><span class="n-tag c-purple">OpenAI API</span><span class="n-tag c-purple">Flask</span><span class="n-tag c-purple">OpenCV</span></div>
     </div>
-    <div class="n-axis sound">
-      <h3>🎧 ＋ 사운드</h3>
+    <div class="n-track ux">
+      <a class="n-track-h" href="#uxqa"><b>🧭 UX · QA · Planning</b><span>Analysis · Testing · Operation</span></a>
       <ul>
-        <li>동작 15가지 소리를 나눈 PlayerSoundManager <span class="muted">(Parry Paws)</span> · AudioMixer로 BGM·효과음 관리 <span class="muted">(Invite)</span></li>
-        <li>킬 수 5단계 킬 사운드 스크립트, 회복음·재장전음 제작 <span class="muted">(room: 404)</span> · 게임 영상 사운드 리디자인 2편 <span class="muted">(REAPER, Ableton)</span></li>
+        <li><a href="#lgu">LG U+ 메타버스 QA</a> <span class="muted">오류 보고, 제안 채택</span></li>
+          <li><a href="#council">학생회 운영</a> <span class="muted">투표율·참여율·만족도</span></li>
+      </ul>
+    </div>
+    <div class="n-track sound">
+      <a class="n-track-h" href="#sound"><b>🎧 Sound</b><span>REAPER · Ableton · AudioMixer</span></a>
+      <ul>
+        <li><a href="projects/porta.html">Parry Paws</a> <span class="muted">PlayerSoundManager</span></li>
+        <li><a href="projects/room404.html">room: 404</a> <span class="muted">킬 수별 사운드</span></li>
+        <li><a href="projects/zzz.html">사운드 리디자인 2편</a></li>
       </ul>
     </div>
   </div>
-
-  <div class="n-label">대표 프로젝트 바로가기</div>
-  <ul class="n-feature">
-    <li><a href="projects/porta.html"><b>Parry Paws</b><span>게임 · 패링 전투 시스템</span></a></li>
-    <li><a href="projects/llmwfc.html"><b>LLM–WFC 장애물 배치</b><span>AI · 자연어 → 제약 → 생성</span></a></li>
-    <li><a href="projects/gitdesk.html"><b>GitDesk</b><span>게임 + AI · 채점 서버와 GPT 피드백</span></a></li>
-  </ul>
+  <p class="n-text small muted"><a href="#research">📚 Research &amp; Activities</a> · <a href="#skills">🛠 Skills &amp; Resume</a></p>
 
   <!-- SECTION 02 -->
   <span class="n-sec-no" id="projects">02 · Game Development</span>
@@ -159,7 +152,7 @@
       </a>
     </div>
 
-  <h3 class="n-h3" id="more">그 밖의 게임·UX 과제</h3>
+  <h3 class="n-h3" id="more">그 밖의 게임 과제</h3>
     <ul class="n-list">
       <li><a href="projects/vrquiz.html">두뇌의 벽 VR</a> <span class="muted">2024.12</span> — 정답 위치에 맞는 포즈를 취해 통과하는 VR 퀴즈 <span class="muted">· 4인 · 정답 인식, 점수판 담당</span></li>
       <li><a href="projects/jesus.html">지쟈스 크라이스트</a> <span class="muted">2025.10</span> — UE5 블루프린트로 만든 3D 방탈출 퍼즐 <span class="muted">· 1인 · 언리얼 과제</span></li>
@@ -169,8 +162,8 @@
     </ul>
 
   <!-- SECTION 03 -->
-  <span class="n-sec-no">03 · AI Development</span>
-  <h2 class="n-h1" id="ai">🤖 AI Development</h2>
+  <span class="n-sec-no">03 · AI Development &amp; Research</span>
+  <h2 class="n-h1" id="ai">🤖 AI Development &amp; Research</h2>
   <p class="n-sec-lead">LLM 응용, 생성 모델 연구, 컴퓨터 비전 작업입니다. 수치는 실험 조건과 함께 적었고, 공개할 수 없는 부분은 비워 두었습니다.</p>
 
   <div class="n-brief">
@@ -186,14 +179,15 @@
   </div>
 
   <div class="n-brief" id="vae">
-    <h3>VAE 기반 유전자 발현 데이터 생성</h3>
-    <div class="meta">2025.12 – 2026.08 · G-lamp 사업 · Immervis Lab 학부연구생 1인 개인 연구 · Python, PyTorch · 상세 페이지 없음</div>
+    <h3><a href="projects/vae.html">VAE 기반 유전자 발현 데이터 생성</a></h3>
+    <div class="meta">2025.12 – 2026.08 · G-lamp 사업 · Immervis Lab 학부연구생 1인 개인 연구 · Python, PyTorch</div>
     <dl>
       <dt>문제</dt><dd>인공(합성) 유전자 발현 데이터 생성</dd>
       <dt>기존 방식의 한계</dt><dd>기본(Baseline) VAE는 평균은 재현하지만 분산과 유전자 간 상호작용 구조를 잃음</dd>
       <dt>접근</dt><dd>유전자 발현 데이터 전처리 파이프라인과 VAE 기반 생성 모델을 구현하고, STRING DB의 PPI(단백질 상호작용) 네트워크 제약을 loss로 더하고 posterior 기반 샘플링을 써서 분산과 상호작용 구조를 보존하는 방향으로 개선</dd>
-      <dt>문제 해결</dt><dd>Gene ID 체계가 서로 달라 PPI 제약이 실제로는 작동하지 않던 문제를 찾아, ID 변환으로 해결</dd>
-      <dt>공개 범위</dt><dd class="lim">데이터셋과 정량 결과는 이 사이트에 공개하지 않습니다.</dd>
+      <dt>문제 해결</dt><dd>Ensembl ID와 Gene Symbol이 달라 PPI 매칭이 2,000개 중 10개뿐이던(PPI loss 0) 문제를 ID 변환으로 1,867개까지 늘려 해결</dd>
+      <dt>결과</dt><dd>Variance r 0.673 → 0.926, PPI Edge Corr r 0.892 → 0.963 (Baseline VAE → 개선 모델) · <a href="projects/vae.html">상세 보기</a></dd>
+      <dt>한계</dt><dd class="lim">실제 샘플 57개, 고분산 유전자의 분산 과소추정 잔존. 데이터셋과 원본 데이터는 비공개</dd>
     </dl>
   </div>
 
@@ -204,6 +198,17 @@
       <dt>질문</dt><dd>이미지 조건부 3D 디퓨전 모델에서, 같은 학습 모델의 denoising start level 하나로 가려진 영역을 “하나의 확정된 복원”과 “여러 그럴듯한 복원” 사이에서 조절할 수 있는가</dd>
       <dt>평가 지표</dt><dd>diversity, coverage, calibration(Spearman ρ)</dd>
       <dt>맡은 부분</dt><dd>아이디어, 학습·실험 코드, 평가 지표 설계</dd>
+    </dl>
+  </div>
+
+  <div class="n-brief" id="uv">
+    <h3>경량 UV 자동 보정 파이프라인</h3>
+    <div class="meta">Immervis Lab 학부연구생 · 한국통신학회(KICS) 2026 동계학술대회 발표 (강지민, 정다현, 안호연) · 상세 페이지 준비 중</div>
+    <dl>
+      <dt>문제</dt><dd>3D 메시 UV 좌표의 겹침(overlap)·뒤집힘(flipped)은 텍스처 오류를 만들지만, 기존 방법은 계산 비용이 크거나 면 연결(face connectivity) 정보가 필요해 가벼운 점검에 쓰기 어려움</dd>
+      <dt>접근</dt><dd>면 정보 없이 좌표 통계만으로 탐지: 겹침은 ε-격자 양자화, 전역 뒤집힘은 UV 공분산 행렬식. 문제 좌표만 국소 보정하고, 이동량·왜곡 변화로 평가</dd>
+      <dt>결과</dt><dd>실세계 메시 1개에서 겹침 좌표 439개 → 74개(약 83% 감소), 평균 이동 0.0008로 전체 UV 구조 유지</dd>
+      <dt>한계</dt><dd class="lim">메시 1개로 실험, 면 단위의 국소 뒤집힘은 탐지하지 못함</dd>
     </dl>
   </div>
 
@@ -240,7 +245,74 @@
   <p class="n-text small muted">GitDesk의 GPT 연동(프롬프트, 채점과 피드백의 역할 분리)은 <a href="projects/gitdesk.html#ai-view">GitDesk 상세의 AI 응용 관점</a>에 정리했습니다.</p>
 
   <!-- SECTION 04 -->
-  <span class="n-sec-no">04 · Sound Design</span>
+  <span class="n-sec-no">04 · UX / QA / Planning</span>
+  <h2 class="n-h1" id="uxqa">🧭 UX / QA / Planning</h2>
+  <p class="n-sec-lead">QA, UX 분석, 사용자 리서치, 운영 경험을 직무별로 나눠 정리했습니다. 수업 과제와 교내 활동은 그렇게 표기했습니다.</p>
+
+  <h3 class="n-h3">QA</h3>
+  <div class="n-brief" id="lgu">
+    <h3>LG U+ 메타버스 서포터즈 (테스터·QA)</h3>
+    <div class="meta">2023.07 – 2023.08 · 교내 활동</div>
+    <dl>
+      <dt>대상</dt><dd>LG U+ 메타버스 캠퍼스</dd>
+      <dt>발견한 오류</dt><dd>벤치 끼임, 강사 화면 공유 미표시 등을 찾아 보고</dd>
+      <dt>결과</dt><dd>우수 학생으로 선정. 보고회에서 제안한 칭호 시스템과 스터디윗미 시스템이 채택됨</dd>
+    </dl>
+  </div>
+
+  <h3 class="n-h3">UX 분석</h3>
+    <div class="n-gallery two">
+      <a class="n-card" id="overwatch" href="projects/overwatch.html">
+        <div class="n-thumb"><img src="assets/img/ow-poster.jpg" alt="오버워치 2 UI/UX 개선 제안 프로토타입" loading="lazy" decoding="async"></div>
+        <div class="n-card-body">
+          <div class="n-card-title">오버워치 2 UI/UX 개선 제안</div>
+          <div class="n-card-line muted">2026년 1학기 · 게임UI/UX실습 과제 · 3인</div>
+          <div class="n-card-line small"><span class="n-card-k">내 작업</span>정보 구조(IA)·유저 플로우 8단계, 탱커 HUD 분석</div>
+          <div class="n-card-line small"><span class="n-card-k">팀</span>가상 페르소나 4명, 개선 프로토타입 4종 (실제 사용성 테스트는 하지 않음)</div>
+        </div>
+      </a>
+      <div class="n-card">
+        <div class="n-card-body">
+          <div class="n-card-title">게임 진행·학습 흐름 설계</div>
+          <div class="n-card-line small"><a href="projects/invite.html#flow">Invite</a> — 기획 담당. NPC 대화 → 미니게임 3종 → Main 복귀로 이어지는 진행 흐름</div>
+          <div class="n-card-line small"><a href="projects/gitdesk.html">GitDesk</a> — 정답은 재화, 오답은 경고. 채점 결과와 AI 피드백을 메시지로 나눠 전달. 들여쓰기 불편을 찾아 Tab 기능 제안(구현은 팀원)</div>
+          <div class="n-card-line small"><a href="projects/nursing.html">가상병실 간호 실습</a> — 대표 피드백·멘토링 요청을 반영해 시작 화면, 손 씻기 횟수, 대화창, 함정 물품 수정</div>
+        </div>
+      </div>
+    </div>
+
+  <h3 class="n-h3">사용자 리서치 (수업 과제)</h3>
+  <div class="n-brief" id="vrchat">
+    <h3>넷카마 유저의 아바타 정체성은 현실의 정체성과 구분될 수 있는가</h3>
+    <div class="meta">2024 · 융복합콘텐츠심리학 수업 과제 · VRChat 관찰과 인터뷰</div>
+    <dl>
+      <dt>방법</dt><dd>VRChat 넷카마 유저 3명이 1시간 동안 활동하는 모습을 관찰한 뒤 인터뷰. 행동으로 드러나지 않는 심리를 묻고 관찰한 행동의 원인과 연결</dd>
+      <dt>관찰 예</dt><dd>동물 귀 아바타를 쓴 참가자가 놀랄 때 사람 귀가 아닌 동물 귀 위치에 손을 가져감</dd>
+      <dt>결과</dt><dd>세 참가자 모두 아바타와 자신을 다른 인격체로 인지했고, 아바타 정체성은 각자의 ‘이상향’에 가까운 형태를 띰</dd>
+      <dt>한계</dt><dd class="lim">참가자 3명의 탐색적 관찰로, 일반 유저 전체로 일반화할 수 없음</dd>
+    </dl>
+  </div>
+  <div class="n-brief" id="hci">
+    <h3>다감각 피드백 조합별 만족도 (실험 설계 제안)</h3>
+    <div class="meta">2024.12 · 인간컴퓨터상호작용 수업 과제</div>
+    <dl>
+      <dt>내용</dt><dd>시각·청각·촉각 피드백을 조합별로 VR에서 체험하게 하고, 후기와 행동 패턴을 함께 분석하는 실험 방법을 제안한 보고서</dd>
+      <dt>한계</dt><dd class="lim">실험은 수행하지 않음</dd>
+    </dl>
+  </div>
+
+  <h3 class="n-h3">운영</h3>
+  <div class="n-brief" id="council">
+    <h3>메타버스&amp;게임학과 제2대 학생회장</h3>
+    <div class="meta">2025.01 – 2025.12 · 교내 활동</div>
+    <dl>
+      <dt>역할</dt><dd>학과 행사 기획·진행, 학교 생활 복지 개선 활동</dd>
+      <dt>결과</dt><dd>학과대항전 투표율 96.58%로 전체 학과 1위, MT 참여율 84%, 임기 만족도 평균 4.6점(50명 응답)</dd>
+    </dl>
+  </div>
+
+  <!-- SECTION 05 -->
+  <span class="n-sec-no">05 · Sound Design</span>
   <h2 class="n-h1" id="sound">🎧 Sound Design</h2>
   <p class="n-sec-lead">게임 개발과 사운드 제작을 함께 합니다. 소리를 만드는 데서 끝내지 않고, 게임 안에서 언제 어떻게 나게 할지 코드로 붙였습니다.</p>
 
@@ -279,12 +351,12 @@
   <p class="n-text small">게임 사운드 전문가 교육 과정 수료 (충남콘텐츠진흥원, 2026.09) · Wwise-301 학원 수강(2024.09 – 2024.12, 프로젝트 적용 경험은 없음)</p>
 
   <!-- SECTION 05 -->
-  <span class="n-sec-no">05 · Research &amp; Activities</span>
+  <span class="n-sec-no">06 · Research &amp; Activities</span>
   <h2 class="n-h1" id="research">📚 Research &amp; Activities</h2>
 
   <h3 class="n-h3">학부연구생 · 위탁과제</h3>
   <ul class="n-acts">
-<li><span class="act-date">2025.10 – 2026.08</span><span class="act-name">몰입형 비전 연구실(Immervis Lab) 학부연구생 (인턴)<span class="act-note">G-lamp 사업 유전자 발현 데이터 생성(<a href="#vae">VAE</a>), <a href="#diffusion">3D 디퓨전</a> 개인 연구, 경량 UV 자동 보정 파이프라인(KICS 2026 논문)</span></span></li>
+<li><span class="act-date">2025.10 – 2026.08</span><span class="act-name">몰입형 비전 연구실(Immervis Lab) 학부연구생 (인턴)<span class="act-note">G-lamp 사업 유전자 발현 데이터 생성(<a href="#vae">VAE</a>), <a href="#diffusion">3D 디퓨전</a> 개인 연구, <a href="#uv">경량 UV 자동 보정 파이프라인</a>(KICS 2026 논문)</span></span></li>
 <li><span class="act-date">2024.06 – 2024.11</span><span class="act-name">ETRI 위탁과제: 건물 벽면 및 시멘틱 분류 및 3D 공간객체 간략화 SW 모듈<span class="act-note">Unity로 건물 3D 모델 부분 분리(예: 옥탑방만 분리), 텍스처 중복 버텍스 병합, 뒤집힌 텍스처 복원 알고리즘 작성 → 2024 SCHU AI.SW Festival 장려상</span></span></li>
 <li><span class="act-date">2023.05 – 2025.07</span><span class="act-name">메타버스공간정보연구실 학부연구생 (인턴)</span></li>
 <li><span class="act-date">2023.05 – 2023.11</span><span class="act-name">ETRI 위탁과제: 이동체 기하학 정보 분석 모듈<span class="act-note">이동체 GPS 위치를 포인트 클라우드로 받아 Python으로 라인·곡면 피팅해 지형 추출 → 대한전자공학회 2024 논문</span></span></li>
@@ -317,17 +389,17 @@
 <li><span class="act-date">2026.09</span><span class="act-name">게임 사운드 전문가 교육 과정 수료 (충남콘텐츠진흥원)<span class="act-note">2026 충남 게임·메타버스 키움 아카데미, 2026.09.05 – 09.19 총 15시간</span></span></li>
 <li><span class="act-date">2025.04 – 2025.10</span><span class="act-name">순천향대 SW융합대학 제4기 SW프런티어</span></li>
 <li><span class="act-date">2025</span><span class="act-name">김정옥 명예이사장 장학생 선발</span></li>
-<li><span class="act-date">2025.01 – 2025.12</span><span class="act-name">메타버스&amp;게임학과 제2대 학생회장<span class="act-note">투표율 학과대항전 96.58%로 전체 학과 1위, MT 참여율 84%, 임기 만족도 평균 4.6점(50명 응답)</span></span></li>
+<li><span class="act-date">2025.01 – 2025.12</span><span class="act-name">메타버스&amp;게임학과 제2대 학생회장<span class="act-note"><a href="#council">UX / QA / Planning 섹션에서 보기</a></span></span></li>
 <li><span class="act-date">2024.05 – 2024.12</span><span class="act-name">2024 콘텐츠원캠퍼스 구축운영 사업 참여<span class="act-note"><a href="projects/nursing.html">가상병실 간호 실습 콘텐츠</a> 개발·사운드(2인), 대표 피드백·멘토링 반영</span></span></li>
 <li><span class="act-date">2024.01 – 2026.06</span><span class="act-name">버스킹 동아리 Cube 부회장 및 음향부장</span></li>
 <li><span class="act-date">2024 2학기</span><span class="act-name">SCH 모범 우수 장학생 선발</span></li>
 <li><span class="act-date">2023.09</span><span class="act-name">파이썬마스터 3급 취득 (한국정보통신진흥협회)</span></li>
-<li><span class="act-date">2023.07 – 2023.08</span><span class="act-name">LG U+ 메타버스 서포터즈 테스터·QA<span class="act-note">메타버스 캠퍼스에서 벤치 끼임, 강사 화면 공유 미표시 등을 찾아 보고해 우수 학생으로 선정. 보고회에서 제안한 칭호 시스템과 스터디윗미 시스템이 채택됨</span></span></li>
+<li><span class="act-date">2023.07 – 2023.08</span><span class="act-name">LG U+ 메타버스 서포터즈 테스터·QA<span class="act-note"><a href="#lgu">UX / QA / Planning 섹션에서 보기</a></span></span></li>
   </ul>
 
   <!-- SECTION 06 -->
-  <span class="n-sec-no">06 · Technical Skills</span>
-  <h2 class="n-h1" id="skills">🛠 Technical Skills</h2>
+  <span class="n-sec-no">07 · Technical Skills &amp; Resume</span>
+  <h2 class="n-h1" id="skills">🛠 Technical Skills &amp; Resume</h2>
   <p class="n-sec-lead">각 기술 옆에 실제로 쓴 프로젝트를 적었습니다.</p>
   <div class="n-skill-grid">
     <div class="n-skill-col">
@@ -346,7 +418,7 @@
         <li><b>OpenAI API</b><span><a href="projects/gitdesk.html#ai-view">GitDesk</a> (gpt-3.5-turbo 코드 피드백)</span></li>
         <li><b>Flask</b><span><a href="projects/gitdesk.html#game-view">GitDesk</a> 채점 서버</span></li>
         <li><b>OpenCV · MediaPipe · InsightFace</b><span><a href="projects/sleep.html">졸음 방지</a>, <a href="projects/facecam.html">직캠 모듈</a>, CapstoneDesign 별 도형 채점</span></li>
-        <li><b>PyTorch</b><span><a href="#vae">VAE 기반 유전자 발현 데이터 생성</a></span></li>
+        <li><b>PyTorch</b><span><a href="projects/vae.html">VAE 기반 유전자 발현 데이터 생성</a></span></li>
       </ul>
     </div>
     <div class="n-skill-col">
