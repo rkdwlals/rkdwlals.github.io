@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경량 UV 자동 보정 파이프라인 | 강지민</title>
+<meta name="description" content="면 정보 없이 UV 좌표 통계만으로 겹침·전역 뒤집힘을 찾고, 문제 좌표만 고치는 경량 파이프라인 (KICS 2026 동계학술대회)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="강지민 포트폴리오">
+<meta property="og:title" content="경량 UV 자동 보정 파이프라인 | 강지민">
+<meta property="og:description" content="면 정보 없이 UV 좌표 통계만으로 겹침·전역 뒤집힘을 찾고, 문제 좌표만 고치는 경량 파이프라인 (KICS 2026 동계학술대회)">
+<meta property="og:url" content="https://rkdwlals.github.io/projects/uv.html">
+<meta property="og:image" content="https://rkdwlals.github.io/assets/img/uv-before.jpg">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../notion.css">
+</head>
+<body>
+<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 포트폴리오</a> / UV 자동 보정</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
+<main class="n-page detail">
+  <h1 class="n-title">실시간 UV 품질 분석을 위한 경량 UV 자동 보정 파이프라인</h1>
+  <div class="n-props">
+<div class="n-prop"><div class="n-prop-k">발표</div><div class="n-prop-v">2026.02 · 한국통신학회(KICS) 동계학술대회</div></div>
+<div class="n-prop"><div class="n-prop-k">분류</div><div class="n-prop-v"><span class="n-tag c-blue">연구</span><span class="n-tag c-green">3D 메시</span></div></div>
+<div class="n-prop"><div class="n-prop-k">저자</div><div class="n-prop-v">강지민(제1저자), 정다현, 안호연 · Immervis Lab 학부연구생</div></div>
+<div class="n-prop"><div class="n-prop-k">한 줄 소개</div><div class="n-prop-v">면(face) 정보 없이 UV 좌표 통계만으로 겹침과 전역 뒤집힘을 찾고, 문제 좌표만 조금 옮겨 고치는 파이프라인</div></div>
+  </div>
+  <a class="n-back" href="../index.html#uv">◀ 돌아가기</a>
+  <div class="n-body">
+
+<div class="n-metrics">
+<div class="n-metric"><b>439 → 74</b><span class="k">Overlap Count</span><span class="d">겹침으로 판정된 UV 좌표 수 (약 83% 감소)</span></div>
+<div class="n-metric"><b>0.650 → 0.110</b><span class="k">Overlap Ratio</span><span class="d">겹침 비율</span></div>
+<div class="n-metric"><b>0.0008</b><span class="k">Mean UV Displacement</span><span class="d">보정으로 좌표가 움직인 평균 거리</span></div>
+<div class="n-metric"><b>1개</b><span class="k">실험 메시</span><span class="d">실세계 메시(cottage) 하나에서만 실험</span></div>
+</div>
+
+<h2 class="n-h2" id="problem">해결하고자 한 문제</h2>
+<p>UV 매핑은 텍스처 품질을 직접 좌우하고, UV 좌표의 겹침(overlap)과 왜곡은 화면에서 텍스처 오류로 보입니다. 기존 방법은 계산 비용이 크거나 면 연결 정보(face connectivity)가 필요해서, 가볍게 상태를 점검하는 용도로 쓰기 어렵습니다. 그래서 UV 좌표 분포와 전역 분산 통계만으로 문제를 찾고, 보정 전후를 눈으로 비교할 수 있게 만드는 것을 목표로 했습니다.</p>
+
+<h2 class="n-h2" id="pipeline">파이프라인</h2>
+<ol class="n-flow">
+<li><b>특징 추출</b><span>Stretch(정점 분산 대비 UV 분산 비율), Density(인접 UV 좌표 간 평균 거리)</span></li>
+<li><b>문제 탐지</b><span>겹침: ε-격자 양자화 / 전역 뒤집힘: UV 공분산 행렬식</span></li>
+<li><b>국소 보정</b><span>문제로 판정된 좌표만 고침</span></li>
+<li><b>정량 평가</b><span>겹침 감소, 이동량, Stretch 변화 비교</span></li>
+</ol>
+
+<h2 class="n-h2" id="method">탐지와 보정 방법</h2>
+<h3 class="n-h3">겹침(overlap) 탐지</h3>
+<p>서로 다른 두 UV 좌표 사이의 유클리드 거리가 임계값 ε 이하이면 겹침으로 봅니다. 모든 좌표 쌍을 비교하지 않고, UV 좌표를 ε 크기 격자로 양자화한 뒤 같은 칸에 들어간 좌표를 겹침 후보로 봐서 탐지 비용을 줄였습니다.</p>
+<h3 class="n-h3">전역 뒤집힘(flipped) 탐지</h3>
+<p>전체 UV 좌표의 공분산 행렬을 구하고, 그 행렬식(determinant)이 음수이면 UV 공간 전체가 뒤집힌 것으로 판단합니다. 계산은 가볍지만, 면 하나하나가 뒤집힌 국소 뒤집힘은 찾지 못합니다.</p>
+<h3 class="n-h3">국소 보정</h3>
+<ul class="n-list">
+<li><b>뒤집힘</b>: v ← 1 − v 연산으로 0–1 범위 안에서 뒤집어 되돌립니다.</li>
+<li><b>겹침</b>: 겹침으로 판정된 좌표에만 평균 0, 표준편차 σ인 가우시안 노이즈를 더해 조금씩 떨어뜨립니다.</li>
+</ul>
+
+<h2 class="n-h2" id="setup">실험 설정</h2>
+<ul class="n-list">
+<li>대상: 실세계 3D 메시 1개(cottage 모델). 정점 좌표와 UV 좌표를 뽑아 파이프라인을 적용했습니다.</li>
+<li>겹침 판정 임계값 ε = 10<sup>−3</sup>, 보정 노이즈 σ = 10<sup>−3</sup>.</li>
+<li>랜덤 요소는 고정 seed를 써서 같은 결과가 다시 나오도록 했습니다.</li>
+</ul>
+
+<h2 class="n-h2" id="metrics">평가 지표</h2>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>평가 항목</th><th>지표</th><th>보는 것</th></tr></thead>
+<tbody>
+<tr><td>UV 겹침</td><td>Overlap Ratio / Count</td><td>겹침이 실제로 줄었는지</td></tr>
+<tr><td>보정의 보수성</td><td>Mean / Max / 95% UV Displacement</td><td>원래 UV 구조를 크게 바꾸지 않았는지, 튀는 이동이 있는지</td></tr>
+<tr><td>왜곡</td><td>Stretch Change</td><td>보정 뒤 왜곡이 나빠졌는지</td></tr>
+<tr><td>시각화</td><td>Change Heatmap</td><td>보정이 어디에 들어갔는지</td></tr>
+</tbody></table></div>
+
+<h2 class="n-h2" id="result">결과</h2>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>지표</th><th>보정 전</th><th>보정 후</th><th>변화량</th></tr></thead>
+<tbody>
+<tr><td>Overlap Ratio</td><td>0.650370</td><td><b>0.109630</b></td><td>−0.540741</td></tr>
+<tr><td>Overlap Count</td><td>439</td><td><b>74</b></td><td>−365</td></tr>
+<tr><td>Stretch Change</td><td>32.695000</td><td>32.693161</td><td>−0.001839</td></tr>
+<tr><td>Change Heatmap</td><td>0.002838</td><td>0.002728</td><td>−0.000110</td></tr>
+<tr><td>Mean UV Displacement</td><td colspan="3">0.000800 (이동량만 측정)</td></tr>
+<tr><td>Max UV Displacement</td><td colspan="3">0.003532</td></tr>
+<tr><td>95% UV Displacement</td><td colspan="3">0.002296</td></tr>
+</tbody></table></div>
+<p>겹침으로 판정된 좌표는 439개에서 74개로 줄었습니다. 평균 이동 거리 0.0008, 최대 0.0035로 좌표가 아주 조금만 움직였고, Stretch 값도 거의 그대로여서 전체 UV 구조를 크게 바꾸지 않고 문제 좌표만 고쳤다고 판단했습니다.</p>
+
+<figure class="n-fig"><img src="../assets/img/uv-before.jpg" alt="보정 전 UV 좌표 분포를 3차원으로 그린 화면. 빨간 점(겹친 좌표)이 메시 테두리 왼쪽과 오른쪽에 뭉쳐 있다." width="908" height="501" loading="lazy"><figcaption>보정 전. 빨간 점이 겹침으로 판정된 UV 좌표로, 같은 위치나 아주 가까운 위치에 몰려 뭉쳐 있습니다.</figcaption></figure>
+<figure class="n-fig"><img src="../assets/img/uv-after.jpg" alt="보정 후 UV 좌표 분포를 3차원으로 그린 화면. 남은 겹침 좌표(초록 점)가 보정 전보다 적고 흩어져 있다." width="910" height="493" loading="lazy"><figcaption>보정 후. 뭉쳐 있던 좌표가 주변으로 조금씩 퍼지고, 남은 겹침 좌표(초록 점)가 줄었습니다. (논문·포스터 그림 1)</figcaption></figure>
+
+<h2 class="n-h2" id="limits">한계와 향후 과제</h2>
+<ul class="n-list">
+<li><b>메시 1개</b>: 실세계 메시 하나에서만 실험해서, 다른 메시에서도 같은 효과가 나는지는 확인하지 않았습니다.</li>
+<li><b>국소 뒤집힘 미탐지</b>: 공분산 행렬식은 UV 전체가 뒤집힌 경우만 잡고, 면 단위로 뒤집힌 경우는 찾지 못합니다.</li>
+<li><b>겹침 74개가 남음</b>: 모든 겹침이 풀리지는 않았고, 남은 좌표가 왜 풀리지 않았는지는 따로 분석하지 않았습니다.</li>
+<li><b>향후 과제</b>: 논문에서는 면 기반 왜곡 지표와 UV island 단위 분석을 더하는 것을 다음 단계로 적었습니다.</li>
+</ul>
+
+  </div>
+  <nav class="n-pager"><a href="vae.html">← VAE 유전자 발현 데이터 생성</a><a href="diffusion.html">3D 디퓨전 불확실성 조절 →</a></nav>
+</main>
+</body>
+</html>

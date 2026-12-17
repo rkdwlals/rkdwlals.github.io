@@ -63,14 +63,14 @@
       <a class="n-track-h" href="#ai"><b>🤖 AI · Research</b><span>Python · PyTorch · LLM</span></a>
       <ul>
         <li><a href="projects/llmwfc.html">LLM–WFC</a> <span class="muted">자연어 → JSON 제약 → WFC</span></li>
-        <li><a href="projects/vae.html">VAE 유전자 발현 데이터</a> <span class="muted">PPI 제약 loss</span></li>
-        <li><a href="#uv">UV 자동 보정</a> <span class="muted">KICS 2026 논문</span></li>
+        <li><a href="projects/vae.html">VAE 유전자 발현 데이터</a> <span class="muted">PPI 정규화 cVAE</span></li>
+        <li><a href="projects/uv.html">UV 자동 보정</a> <span class="muted">KICS 2026 논문</span></li>
       </ul>
     </div>
     <div class="n-track ux">
       <a class="n-track-h" href="#uxqa"><b>🧭 UX · QA · Planning</b><span>Analysis · Testing · Operation</span></a>
       <ul>
-        <li><a href="#lgu">LG U+ 메타버스 QA</a> <span class="muted">오류 보고, 제안 채택</span></li>
+        <li><a href="projects/supporters.html">LG U+ 메타버스 QA</a> <span class="muted">버그 9건, 제안 채택</span></li>
           <li><a href="#council">학생회 운영</a> <span class="muted">투표율·참여율·만족도</span></li>
       </ul>
     </div>
@@ -179,35 +179,37 @@
   </div>
 
   <div class="n-brief" id="vae">
-    <h3><a href="projects/vae.html">VAE 기반 유전자 발현 데이터 생성</a></h3>
+    <h3><a href="projects/vae.html">PPI-aware cVAE 기반 유전자 발현 데이터 생성</a></h3>
     <div class="meta">2025.12 – 2026.08 · G-lamp 사업 · Immervis Lab 학부연구생 1인 개인 연구 · Python, PyTorch</div>
     <dl>
       <dt>문제</dt><dd>인공(합성) 유전자 발현 데이터 생성</dd>
-      <dt>기존 방식의 한계</dt><dd>기본(Baseline) VAE는 평균은 재현하지만 분산과 유전자 간 상호작용 구조를 잃음</dd>
-      <dt>접근</dt><dd>유전자 발현 데이터 전처리 파이프라인과 VAE 기반 생성 모델을 구현하고, STRING DB의 PPI(단백질 상호작용) 네트워크 제약을 loss로 더하고 posterior 기반 샘플링을 써서 분산과 상호작용 구조를 보존하는 방향으로 개선</dd>
+      <dt>기존 방식의 한계</dt><dd>기본 VAE는 평균은 재현하지만 유전자별 분산, 유전자 간 상호작용 구조, 질환/정상 차이(DEG)를 잃음</dd>
+      <dt>접근</dt><dd>전처리 파이프라인과 VAE를 구현한 뒤 4단계로 개선: STRING DB의 PPI(단백질 상호작용) 정규화 loss → PPI 네트워크 전체(엣지 70,572개)로 확장 → 라벨 조건화(cVAE) + 클래스별 사후 분포 샘플링</dd>
       <dt>문제 해결</dt><dd>Ensembl ID와 Gene Symbol이 달라 PPI 매칭이 2,000개 중 10개뿐이던(PPI loss 0) 문제를 ID 변환으로 1,867개까지 늘려 해결</dd>
-      <dt>결과</dt><dd>Variance r 0.673 → 0.926, PPI Edge Corr r 0.892 → 0.963 (Baseline VAE → 개선 모델) · <a href="projects/vae.html">상세 보기</a></dd>
-      <dt>한계</dt><dd class="lim">실제 샘플 57개, 고분산 유전자의 분산 과소추정 잔존. 데이터셋과 원본 데이터는 비공개</dd>
+      <dt>결과</dt><dd>분산 프로파일 r 0.673 → 0.934, PPI 엣지 상관 r 0.969, DEG Jaccard 0.000 → 0.843, 실제 10개일 때 AUC 0.906 → 1.000 · <a href="projects/vae.html">상세 보기</a></dd>
+      <dt>한계</dt><dd class="lim">주 데이터셋 실제 샘플 57개, 고분산 유전자의 분산 과소추정 잔존, 프라이버시 평가 미수행. 데이터셋과 원본 데이터는 비공개</dd>
     </dl>
   </div>
 
   <div class="n-brief" id="diffusion">
-    <h3>3D 디퓨전 연구</h3>
-    <div class="meta">Immervis Lab 학부연구생 · 개인 연구 · Python · 상세 페이지 없음</div>
+    <h3><a href="projects/diffusion.html">3D 디퓨전 가려진 영역 불확실성 조절</a></h3>
+    <div class="meta">Immervis Lab 학부연구생 · 개인 연구 · Python</div>
     <dl>
       <dt>질문</dt><dd>이미지 조건부 3D 디퓨전 모델에서, 같은 학습 모델의 denoising start level 하나로 가려진 영역을 “하나의 확정된 복원”과 “여러 그럴듯한 복원” 사이에서 조절할 수 있는가</dd>
       <dt>평가 지표</dt><dd>diversity, coverage, calibration(Spearman ρ)</dd>
-      <dt>맡은 부분</dt><dd>아이디어, 학습·실험 코드, 평가 지표 설계</dd>
+      <dt>결과</dt><dd>실내 장면(bedroom)에서 coverage 0.30 → 0.77(약 2.6배), 합성 장면에서 Spearman ρ 최고 0.72. 복원이 거친 장면(chair)에서는 ρ ≈ 0으로 calibration 실패 · <a href="projects/diffusion.html">상세 보기</a></dd>
+      <dt>맡은 부분</dt><dd>아이디어, 학습·실험 코드, 평가 지표 설계, 원고 작성</dd>
+      <dt>한계</dt><dd class="lim">백본 1개(RenderDiffusion), 장면별 학습. 학회·저널 게재 전 원고 기준 수치</dd>
     </dl>
   </div>
 
   <div class="n-brief" id="uv">
-    <h3>경량 UV 자동 보정 파이프라인</h3>
-    <div class="meta">Immervis Lab 학부연구생 · 한국통신학회(KICS) 2026 동계학술대회 발표 (강지민, 정다현, 안호연) · 상세 페이지 준비 중</div>
+    <h3><a href="projects/uv.html">경량 UV 자동 보정 파이프라인</a></h3>
+    <div class="meta">Immervis Lab 학부연구생 · 한국통신학회(KICS) 2026 동계학술대회 발표 (강지민, 정다현, 안호연)</div>
     <dl>
       <dt>문제</dt><dd>3D 메시 UV 좌표의 겹침(overlap)·뒤집힘(flipped)은 텍스처 오류를 만들지만, 기존 방법은 계산 비용이 크거나 면 연결(face connectivity) 정보가 필요해 가벼운 점검에 쓰기 어려움</dd>
       <dt>접근</dt><dd>면 정보 없이 좌표 통계만으로 탐지: 겹침은 ε-격자 양자화, 전역 뒤집힘은 UV 공분산 행렬식. 문제 좌표만 국소 보정하고, 이동량·왜곡 변화로 평가</dd>
-      <dt>결과</dt><dd>실세계 메시 1개에서 겹침 좌표 439개 → 74개(약 83% 감소), 평균 이동 0.0008로 전체 UV 구조 유지</dd>
+      <dt>결과</dt><dd>실세계 메시 1개에서 겹침 좌표 439개 → 74개(약 83% 감소), 평균 이동 0.0008로 전체 UV 구조 유지 · <a href="projects/uv.html">상세 보기</a></dd>
       <dt>한계</dt><dd class="lim">메시 1개로 실험, 면 단위의 국소 뒤집힘은 탐지하지 못함</dd>
     </dl>
   </div>
@@ -251,12 +253,13 @@
 
   <h3 class="n-h3">QA</h3>
   <div class="n-brief" id="lgu">
-    <h3>LG U+ 메타버스 서포터즈 (테스터·QA)</h3>
+    <h3><a href="projects/supporters.html">LG U+ 메타버스 서포터즈 (테스터·QA)</a></h3>
     <div class="meta">2023.07 – 2023.08 · 교내 활동</div>
     <dl>
       <dt>대상</dt><dd>LG U+ 메타버스 캠퍼스</dd>
-      <dt>발견한 오류</dt><dd>벤치 끼임, 강사 화면 공유 미표시 등을 찾아 보고</dd>
-      <dt>결과</dt><dd>우수 학생으로 선정. 보고회에서 제안한 칭호 시스템과 스터디윗미 시스템이 채택됨</dd>
+      <dt>방법</dt><dd>2인 1조로 2주 동안 캠퍼스를 돌고, 강의 기능은 강사·학생 역할을 나눠 서로의 화면을 확인</dd>
+      <dt>제출</dt><dd>버그 리포트 9건(이동 중 끼임, 화면 공유가 공유한 사람에게만 보임, 발표자 미지목 시 마이크·캠 미표시 등), 개선 아이디어 6건 · <a href="projects/supporters.html">QA 기록 보기</a></dd>
+      <dt>결과</dt><dd>우수 학생으로 선정. 보고회에서 제안한 활성화 방안 5개 중 칭호 시스템과 스터디윗미 시스템이 채택됨</dd>
     </dl>
   </div>
 
@@ -307,7 +310,8 @@
     <div class="meta">2025.01 – 2025.12 · 교내 활동</div>
     <dl>
       <dt>역할</dt><dd>학과 행사 기획·진행, 학교 생활 복지 개선 활동</dd>
-      <dt>결과</dt><dd>학과대항전 투표율 96.58%로 전체 학과 1위, MT 참여율 84%, 임기 만족도 평균 4.6점(50명 응답)</dd>
+      <dt>소통 채널</dt><dd>학과 Discord 서버를 열어 팀플 회의실용 채팅과 대회 공지, 장학금·기숙사 꿀팁, 학생 복지 혜택, 정보 공유 채널을 운영</dd>
+      <dt>결과</dt><dd>학과대항전 투표율 96.58%로 전체 학과 1위(총대위원회 집계), MT 참여율 84%, 임기 만족도 평균 4.6점(50명 응답)</dd>
     </dl>
   </div>
 

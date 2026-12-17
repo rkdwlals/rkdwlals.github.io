@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG U+ 메타버스 서포터즈 QA 기록 | 강지민</title>
+<meta name="description" content="메타버스 캠퍼스를 2주 동안 점검하며 제출한 버그 9건, 개선 아이디어 6건, 활성화 방안 발표">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="강지민 포트폴리오">
+<meta property="og:title" content="LG U+ 메타버스 서포터즈 QA 기록 | 강지민">
+<meta property="og:description" content="메타버스 캠퍼스를 2주 동안 점검하며 제출한 버그 9건, 개선 아이디어 6건, 활성화 방안 발표">
+<meta property="og:url" content="https://rkdwlals.github.io/projects/supporters.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../notion.css">
+</head>
+<body>
+<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 포트폴리오</a> / 메타버스 서포터즈 QA</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
+<main class="n-page detail">
+  <h1 class="n-title">LG U+ 메타버스 서포터즈: 메타버스 캠퍼스 테스트와 개선 제안</h1>
+  <div class="n-props">
+<div class="n-prop"><div class="n-prop-k">기간</div><div class="n-prop-v">2023.07 – 2023.08</div></div>
+<div class="n-prop"><div class="n-prop-k">분류</div><div class="n-prop-v"><span class="n-tag c-orange">QA</span><span class="n-tag c-green">UX 개선 제안</span><span class="n-tag c-blue">기획</span></div></div>
+<div class="n-prop"><div class="n-prop-k">형태</div><div class="n-prop-v">교내 서포터즈 · 2인 1조(4조)</div></div>
+<div class="n-prop"><div class="n-prop-k">대상</div><div class="n-prop-v">대학 메타버스 캠퍼스 (PC 웹·모바일 접속)</div></div>
+<div class="n-prop"><div class="n-prop-k">한 줄 소개</div><div class="n-prop-v">2주 동안 캠퍼스를 직접 돌아다니고 강의 기능을 강사·학생 역할로 나눠 써 보며, 버그와 개선 아이디어를 정해진 양식으로 제출</div></div>
+  </div>
+  <a class="n-back" href="../index.html#lgu">◀ 돌아가기</a>
+  <div class="n-body">
+
+<div class="n-metrics">
+<div class="n-metric"><b>9건</b><span class="k">버그 리포트</span><span class="d">1주차 4건, 2주차 5건 (본인 제출분)</span></div>
+<div class="n-metric"><b>6건</b><span class="k">개선 아이디어</span><span class="d">2주차 제출</span></div>
+<div class="n-metric"><b>5개</b><span class="k">활성화 방안 제안</span><span class="d">보고회 발표</span></div>
+<div class="n-metric"><b>2개 채택</b><span class="k">칭호·스터디윗미</span><span class="d">우수 학생 선정</span></div>
+</div>
+
+<h2 class="n-h2" id="process">진행 방식</h2>
+<ul class="n-list">
+<li>운영 측이 준 양식(버그찾기 시트, 개선 아이디어 시트)에 주차별로 작성해 제출했습니다. 버그는 내용, 이미지 캡처, 영상 첨부 여부를 적는 형식입니다.</li>
+<li>조별로 접속 시간을 정해 같이 들어갔습니다(1주차 계획: 평일 매일 21:00–22:00).</li>
+<li>2주차에는 강의 기능을 점검하려고 한 명은 강사, 한 명은 학생 역할을 맡아 같은 강의실에서 서로의 화면을 확인했습니다.</li>
+</ul>
+
+<h2 class="n-h2" id="bugs">제출한 버그 리포트 (본인 9건)</h2>
+<p class="media-note">“영역” 칸은 이 페이지를 정리하면서 붙인 분류입니다. 제출 당시에는 심각도·우선순위를 매기지 않았습니다.</p>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>No</th><th>주차</th><th>영역</th><th>현상</th><th>재현 조건·비고</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>성능</td><td>아바타 움직임이 짧게는 3초, 길게는 10초까지 늦게 반영됨</td><td>URL로 바로 접속할 때보다 로그인해서 접속할 때 덜 늦음</td></tr>
+<tr><td>2</td><td>1</td><td>이동·출입</td><td>미디어랩스 강의실에 들어가지 못함</td><td>문 앞에서 막힘. 네비게이션 기능을 써도 진입 안 됨</td></tr>
+<tr><td>3</td><td>1</td><td>상태 전환</td><td>스터디룸에서 나가기를 눌러도 스터디 모드가 끝나지 않음</td><td>아이디자인관 스터디룸. 새로고침해야 벗어남</td></tr>
+<tr><td>4</td><td>1</td><td>이동·충돌</td><td>네비게이션 중 오브젝트에 아바타가 끼어 움직일 수 없음, 제자리에서 빙빙 돎</td><td>후문 방향 네비게이션, 라운지 건물 뒷길</td></tr>
+<tr><td>5</td><td>2</td><td>강의 기능</td><td>발표자로 지목하지 않으면 학생의 마이크 소리와 캠이 보이지 않음</td><td>본인 강사, 조원 학생 역할</td></tr>
+<tr><td>6</td><td>2</td><td>강의 기능 (UI)</td><td>강사 화면에서 채팅 스크롤이 아래로 내려가지 않아 새 채팅을 볼 수 없음</td><td>본인 강사 역할</td></tr>
+<tr><td>7</td><td>2</td><td>강의 기능</td><td>화면 공유가 공유한 사람에게만 보임 (학생 공유는 학생에게만, 강사 공유는 강사에게만)</td><td>조원이 화면 공유, 본인 화면에서 확인</td></tr>
+<tr><td>8</td><td>2</td><td>강의 기능</td><td>전용 화면을 켜도 발표자로 지목하지 않으면 캠이 검은 화면</td><td>발표자 미지목 상태</td></tr>
+<tr><td>9</td><td>2</td><td>강의 기능 (소리)</td><td>발표자 미지목 상태에서 마이크 입력은 안 들리는데 시스템 소리(메신저 알림음)는 들림</td><td>발표자 미지목 상태에서 마이크 켬</td></tr>
+</tbody></table></div>
+
+<h2 class="n-h2" id="ideas">제출한 개선 아이디어 (본인 6건)</h2>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>불편했던 점</th><th>제안</th></tr></thead>
+<tbody>
+<tr><td>발표자로 지목되면 시점이 한 곳에 고정돼, 학생이 공유한 화면이 어떻게 보이는지 확인할 수 없음</td><td>발표자일 때도 보는 방향을 바꿀 수 있게</td></tr>
+<tr><td>화면 공유 시 흐린 색 글씨가 깨져 보임</td><td>공유 화면 화질 개선</td></tr>
+<tr><td>모바일 기본 화면이 세로라, 화면이 좁은 기기에서는 길만 보이고 건물이 안 보임</td><td>기본 가로 화면 + 화면 방향 조정 버튼</td></tr>
+<tr><td>모바일·노트북에서 스터디룸 백색소음이 너무 크게 느껴짐</td><td>백색소음 켜기/끄기와 볼륨 조절</td></tr>
+<tr><td>학생회관에서 의자에 앉으면 갤러리 사진까지 거리가 멀어 터치해 볼 수 없음</td><td>클릭 허용 범위 넓히기</td></tr>
+<tr><td>한 건물의 1강의실과 2강의실을 네비게이션 없이 구분하기 어려워, 모일 때 서로 엇갈림</td><td>강의실마다 배경을 다르게 해 들어갈 때 차이가 느껴지게</td></tr>
+</tbody></table></div>
+
+<h2 class="n-h2" id="proposal">활성화 방안 발표 (보고회)</h2>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>제안</th><th>대상·기간</th><th>내용</th><th>떠올린 계기</th></tr></thead>
+<tbody>
+<tr><td>포토존 인증</td><td>재학생, 오픈 후 2주</td><td>맵 안 4~5곳 포토존을 모두 찍은 학생 중 추첨해 보상 (스탬프 투어 방식)</td><td>게임에서 친한 유저끼리 맵을 돌며 인증샷을 찍는 모습</td></tr>
+<tr><td>스터디룸 공부 챌린지</td><td>재학생, 시험 기간 전후 1주</td><td>스터디룸 화면을 캡처해 일주일 동안 하루 2시간 이상 공부한 학생에게 보상. 필기·강의 시청 화면도 함께 올리게 함</td><td>미라클 모닝, 무소비 챌린지 같은 유행 챌린지</td></tr>
+<tr><td>오늘의 퀴즈</td><td>재학생, 학기 중</td><td>학교 정보와 곧 열릴 행사 관련 퀴즈를 매일 갱신하고 랭킹을 매김. 한 학생이 보상을 독점하지 않게 랭킹은 매달 초기화</td><td>매일 갱신되는 퀴즈로 랭킹을 매기는 사이트들</td></tr>
+<tr><td>칭호(한정 아이템)</td><td>전체, 상시</td><td>캠퍼스를 돌아다니며 비공개 임무를 달성하면 칭호를 줌. 복학생·편입생·외국인 학생에게도 칭호를 줘 배려가 필요한 상황을 눈으로 알 수 있게 함. 칭호가 차별로 이어지지 않게 단어 선정에 주의</td><td>–</td></tr>
+<tr><td>졸업한 선배와 함께하는 [졸업 후 뭐하지]</td><td>3~4학년, 매년 3주(계획)</td><td>메타버스 건물에서 선배와 1:1 면담, 화면 공유로 질문하고 조언을 받음</td><td>현직자만 아는 취업 정보를 원하는 학생들</td></tr>
+</tbody></table></div>
+<p>이 중 칭호 시스템과 스터디윗미 시스템이 채택됐고, 활동 우수 학생으로 선정됐습니다.</p>
+
+<h2 class="n-h2" id="limits">한계</h2>
+<ul class="n-list">
+<li>제출 양식에 운영 측 처리 결과(F/U) 칸이 있지만, 본인 제출분에는 처리 결과가 적혀 있지 않아 버그가 고쳐졌는지는 확인하지 못했습니다.</li>
+<li>재현 단계를 번호로 나눠 쓰지 않고 문장으로만 적었습니다.</li>
+<li>당시 자료 외에 남은 기록이 없습니다.</li>
+</ul>
+
+  </div>
+  <nav class="n-pager"><a href="overwatch.html">← 오버워치 UX 분석</a><span></span></nav>
+</main>
+</body>
+</html>
