@@ -80,7 +80,7 @@
       <h3>🎧 ＋ 사운드</h3>
       <ul>
         <li>동작 15가지 소리를 나눈 PlayerSoundManager <span class="muted">(Parry Paws)</span> · AudioMixer로 BGM·효과음 관리 <span class="muted">(Invite)</span></li>
-        <li>킬 수 5단계 킬 사운드 스크립트, Cubase BGM 3곡 <span class="muted">(room: 404)</span> · 게임 영상 사운드 리디자인 2편 <span class="muted">(REAPER, Ableton)</span></li>
+        <li>킬 수 5단계 킬 사운드 스크립트, 회복음·재장전음 제작 <span class="muted">(room: 404)</span> · 게임 영상 사운드 리디자인 2편 <span class="muted">(REAPER, Ableton)</span></li>
       </ul>
     </div>
   </div>
@@ -133,7 +133,7 @@
           <div class="n-card-title">What-A-Scrub</div>
           <div class="n-card-line muted">2024.12 · 게임콘텐츠제작 과제</div>
           <div class="n-card-line"><span class="n-tag c-blue-soft">Unity</span><span class="n-tag c-blue-soft">C#</span><span class="n-tag c-blue-soft">Alteruna</span></div>
-          <div class="n-card-line small"><span class="n-card-k">내 작업</span>로그인·메뉴·사격 연습장·우클릭 줌·크로스헤어·채팅</div>
+          <div class="n-card-line small"><span class="n-card-k">규모·역할</span>1인 · 로그인·메뉴·사격 연습장·우클릭 줌·크로스헤어·채팅</div>
           <div class="n-card-line small"><span class="n-card-k">템플릿</span>방 매칭, 캐릭터, 점수판은 멀티플레이 FPS 템플릿 기능</div>
         </div>
       </a>
@@ -142,7 +142,7 @@
         <div class="n-card-body">
           <div class="n-card-title">room: 404</div>
           <div class="n-card-line muted">2023.10 – 2023.12</div>
-          <div class="n-card-line"><span class="n-tag c-blue-soft">Roblox Studio</span><span class="n-tag c-blue-soft">Luau</span><span class="n-tag c-orange">Cubase</span></div>
+          <div class="n-card-line"><span class="n-tag c-blue-soft">Roblox Studio</span><span class="n-tag c-blue-soft">Luau</span><span class="n-tag c-orange">사운드 직접</span></div>
           <div class="n-card-line small"><span class="n-card-k">규모·역할</span>3인 · 서브 개발, 사운드</div>
           <div class="n-card-line small"><span class="n-card-k">핵심 구현</span>총기 시스템, 좀비 NPC, 킬 수에 따른 사운드 스크립트</div>
         </div>
@@ -187,11 +187,12 @@
 
   <div class="n-brief" id="vae">
     <h3>VAE 기반 유전자 발현 데이터 생성</h3>
-    <div class="meta">2025.12 – 2026.08 · G-lamp 사업 · Immervis Lab 학부연구생 1인 개인 연구 · 상세 페이지 없음</div>
+    <div class="meta">2025.12 – 2026.08 · G-lamp 사업 · Immervis Lab 학부연구생 1인 개인 연구 · Python, PyTorch · 상세 페이지 없음</div>
     <dl>
       <dt>문제</dt><dd>인공(합성) 유전자 발현 데이터 생성</dd>
       <dt>기존 방식의 한계</dt><dd>기본(Baseline) VAE는 평균은 재현하지만 분산과 유전자 간 상호작용 구조를 잃음</dd>
-      <dt>접근</dt><dd>VAE 학습에 STRING DB의 PPI(단백질 상호작용) 네트워크 제약을 loss로 더해, 유전자 간 상호작용 구조를 보존하는 방향으로 개선</dd>
+      <dt>접근</dt><dd>유전자 발현 데이터 전처리 파이프라인과 VAE 기반 생성 모델을 구현하고, STRING DB의 PPI(단백질 상호작용) 네트워크 제약을 loss로 더하고 posterior 기반 샘플링을 써서 분산과 상호작용 구조를 보존하는 방향으로 개선</dd>
+      <dt>문제 해결</dt><dd>Gene ID 체계가 서로 달라 PPI 제약이 실제로는 작동하지 않던 문제를 찾아, ID 변환으로 해결</dd>
       <dt>공개 범위</dt><dd class="lim">데이터셋과 정량 결과는 이 사이트에 공개하지 않습니다.</dd>
     </dl>
   </div>
@@ -247,7 +248,7 @@
   <ul class="n-list">
     <li><a href="projects/porta.html">Parry Paws</a> — PlayerSoundManager를 작성해 동작 15가지의 소리 칸을 나누고, 걷기 소리는 별도 AudioSource로 움직이는 동안만 반복 재생. 패링 소리는 성공했을 때만 재생</li>
     <li><a href="projects/invite.html">Invite</a> — Unity AudioMixer를 만들어 BGM과 효과음이 모두 믹서를 거치게 구성. 진행도에 맞춰 장면 6개에 BGM 배치</li>
-    <li><a href="projects/room404.html">room: 404</a> — 킬 수에 따라 1킬부터 5킬 이상까지 다른 킬 사운드가 나오는 스크립트, Cubase로 BGM 3곡 작곡, 회복음·재장전음 제작</li>
+    <li><a href="projects/room404.html">room: 404</a> — 킬 수에 따라 1킬부터 5킬 이상까지 다른 킬 사운드가 나오는 스크립트, 회복음·재장전음 제작</li>
     <li><a href="projects/nursing.html">가상병실 간호 실습</a> — 학습자의 행동이 맞았는지 소리로 바로 알려 주는 피드백음(물소리, 환경음, 완료음, 앰플 충돌음)</li>
   </ul>
 
@@ -346,7 +347,7 @@
         <li><b>OpenAI API</b><span><a href="projects/gitdesk.html#ai-view">GitDesk</a> (gpt-3.5-turbo 코드 피드백)</span></li>
         <li><b>Flask</b><span><a href="projects/gitdesk.html#game-view">GitDesk</a> 채점 서버</span></li>
         <li><b>OpenCV · MediaPipe · InsightFace</b><span><a href="projects/sleep.html">졸음 방지</a>, <a href="projects/facecam.html">직캠 모듈</a>, CapstoneDesign 별 도형 채점</span></li>
-        <li><b>PyTorch</b><span>컴퓨터 비전 학습 때 사용 (짧은 경험)</span></li>
+        <li><b>PyTorch</b><span><a href="#vae">VAE 기반 유전자 발현 데이터 생성</a></span></li>
       </ul>
     </div>
     <div class="n-skill-col">
@@ -354,7 +355,6 @@
       <ul>
         <li><b>REAPER</b><span><a href="projects/zzz.html">젠레스 존 제로 사운드 리디자인</a></span></li>
         <li><b>Ableton Live</b><span><a href="projects/lostark.html">로스트아크 사운드 리디자인</a></span></li>
-        <li><b>Cubase</b><span><a href="projects/room404.html">room: 404</a> BGM 작곡</span></li>
         <li><b>Unity AudioMixer</b><span><a href="projects/invite.html">Invite</a> BGM·효과음 믹서 구성</span></li>
         <li><b>Wwise (학습)</b><span>학원 수강, 프로젝트 적용 경험 없음</span></li>
       </ul>
