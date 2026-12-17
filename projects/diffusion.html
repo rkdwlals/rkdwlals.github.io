@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 디퓨전 가려진 영역 불확실성 조절 | 강지민</title>
+<meta name="description" content="이미지 조건부 3D 디퓨전 모델의 denoising start level 하나로 가려진 영역의 불확실성을 조절할 수 있는지 실험한 개인 연구">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="강지민 포트폴리오">
+<meta property="og:title" content="3D 디퓨전 가려진 영역 불확실성 조절 | 강지민">
+<meta property="og:description" content="이미지 조건부 3D 디퓨전 모델의 denoising start level 하나로 가려진 영역의 불확실성을 조절할 수 있는지 실험한 개인 연구">
+<meta property="og:url" content="https://rkdwlals.github.io/projects/diffusion.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../notion.css">
+</head>
+<body>
+<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 포트폴리오</a> / 3D 디퓨전 불확실성 조절</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
+<main class="n-page detail">
+  <h1 class="n-title">Denoising Start Level로 가려진 영역의 3D 복원 불확실성 조절하기</h1>
+  <div class="n-props">
+<div class="n-prop"><div class="n-prop-k">분류</div><div class="n-prop-v"><span class="n-tag c-blue">연구</span><span class="n-tag c-purple">생성 모델</span><span class="n-tag c-green">3D 복원</span></div></div>
+<div class="n-prop"><div class="n-prop-k">형태</div><div class="n-prop-v">개인 연구 · Immervis Lab 학부연구생</div></div>
+<div class="n-prop"><div class="n-prop-k">맡은 부분</div><div class="n-prop-v">아이디어, 학습·실험 코드, 평가 지표 설계, 원고 작성</div></div>
+<div class="n-prop"><div class="n-prop-k">도구</div><div class="n-prop-v">Python, RenderDiffusion 기반 모델, RTX 5080</div></div>
+<div class="n-prop"><div class="n-prop-k">한 줄 소개</div><div class="n-prop-v">같은 학습 모델에서 denoising start level t<sub>r</sub> 값만 바꿔, 가려진 영역을 “확정된 복원 하나”부터 “그럴듯한 복원 여러 개”까지 조절할 수 있는지 실험</div></div>
+  </div>
+  <a class="n-back" href="../index.html#diffusion">◀ 돌아가기</a>
+  <div class="n-body">
+
+<div class="n-metrics">
+<div class="n-metric"><b>0.30 → 0.77</b><span class="k">Coverage Ratio</span><span class="d">bedroom, t<sub>r</sub> 0.05 → 0.8 (약 2.6배)</span></div>
+<div class="n-metric"><b>0.72</b><span class="k">Spearman ρ 최고</span><span class="d">snowman, t<sub>r</sub> = 0.6</span></div>
+<div class="n-metric"><b>5.41×</b><span class="k">occ_var / vis_var 최고</span><span class="d">snowman, t<sub>r</sub> = 0.2</span></div>
+<div class="n-metric"><b>≈ 0</b><span class="k">chair의 ρ</span><span class="d">복원이 거친 장면에서는 calibration 실패</span></div>
+</div>
+
+<p class="media-note">아래 수치는 모두 본인이 작성한 연구 원고에 적힌 값입니다. 학회·저널 심사를 거쳐 게재된 결과는 아닙니다.</p>
+
+<h2 class="n-h2" id="problem">해결하고자 한 문제</h2>
+<p>사진 한 장으로 3D를 복원할 때, 카메라에 보이지 않는 가려진 영역은 정답이 하나로 정해지지 않습니다. 그런데 DUSt3R, VGGT 같은 feed-forward 복원 모델은 입력 하나에 결과 하나만 내놓아서, 가려진 영역을 얼마나 모르는지 표현하지 못합니다. 생성 모델은 여러 가능성을 만들 수 있지만, 가려진 영역의 불확실성을 수치로 보여 주거나 다양성과 정확도 사이를 조절하는 손잡이는 주지 않습니다.</p>
+
+<h2 class="n-h2" id="idea">아이디어</h2>
+<p>RenderDiffusion처럼 이미지 조건부로 3D를 복원하는 디퓨전 모델은 입력 이미지에 노이즈를 어느 단계까지 섞을지(denoising start level, t<sub>r</sub>)를 정할 수 있습니다. 원래 논문에서는 이 값을 복원 충실도와 분포 밖 입력에 대한 강건성 사이의 trade-off로 설명합니다. 이 연구는 같은 값을 <b>가려진 영역의 불확실성을 조절하는 손잡이</b>로 볼 수 있는지 확인했습니다.</p>
+<ul class="n-list">
+<li><b>t<sub>r</sub> → 0</b>: 입력이 거의 그대로 남아 노이즈를 바꿔 뽑아도 결과가 거의 같습니다(결정적 복원).</li>
+<li><b>t<sub>r</sub>를 올리면</b>: 보이는 영역은 남은 정보가 답을 붙잡아 잘 안 바뀌고, 가려진 영역은 모델이 배운 prior로 채워야 해서 뽑을 때마다 다른 복원이 나옵니다. 이 차이를 불확실성으로 측정합니다.</li>
+<li>가중치를 다시 학습하거나 구조를 바꾸지 않고, 추론할 때 값 하나만 바꿉니다.</li>
+</ul>
+
+<h2 class="n-h2" id="metrics">평가 지표</h2>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>지표</th><th>정의</th><th>확인하려는 것</th></tr></thead>
+<tbody>
+<tr><td>occ_var vs vis_var</td><td>가려진 영역과 보이는 영역의 픽셀별 분산 평균</td><td>불확실성이 가려진 곳에 몰리는지 (occ_var &gt; vis_var)</td></tr>
+<tr><td>Spearman ρ</td><td>픽셀별 분산 V와 실제 오차 E의 순위 상관</td><td>불확실하다고 한 곳이 실제로 틀린 곳인지 (calibration, ρ &gt; 0)</td></tr>
+<tr><td>Coverage Ratio</td><td>정답이 샘플 평균 ±2√V 안에 들어간 픽셀 비율</td><td>샘플 분포가 정답을 품는지</td></tr>
+<tr><td>Best-of-N</td><td>N개 샘플 중 가려진 영역 L1 오차가 가장 작은 값</td><td>샘플 중에 정답에 가까운 것이 있는지</td></tr>
+</tbody></table></div>
+<p>t<sub>r</sub>가 불확실성을 조절한다고 보려면 (1) t<sub>r</sub>가 커질수록 occ_var가 커지고, (2) occ_var &gt; vis_var이며, (3) ρ &gt; 0이 유지되어야 한다고 기준을 먼저 정했습니다.</p>
+
+<h2 class="n-h2" id="setup">실험 설정</h2>
+<ul class="n-list">
+<li>장면 4개: 합성 snowman(가려진 코 영역의 정답을 정확히 앎), DM-SR 실내 bedroom·study, NeRF-synthetic chair. 모두 RenderDiffusion 구조로 장면마다 학습했습니다.</li>
+<li>t<sub>r</sub> ∈ {0.05, 0.2, 0.4, 0.6, 0.8}, 단계마다 샘플 N = 8개. 입력 이미지 일부를 가리고 복원하게 했습니다.</li>
+<li>추론 비용: 복원 한 번 약 41 ms(128², RTX 5080), 5단계 × 8샘플 전체 약 1.6초, 최대 GPU 메모리 6.8 GB.</li>
+</ul>
+
+<h2 class="n-h2" id="result">결과</h2>
+<h3 class="n-h3">1. snowman (통제된 합성 장면)</h3>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>t<sub>r</sub></th><th>occ_var</th><th>vis_var</th><th>occ/vis</th><th>ρ</th><th>Coverage</th></tr></thead>
+<tbody>
+<tr><td>0.05</td><td>0.00150</td><td>0.00038</td><td>3.95</td><td>0.61</td><td>0.02</td></tr>
+<tr><td>0.20</td><td>0.00615</td><td>0.00114</td><td><b>5.41</b></td><td>0.69</td><td>0.11</td></tr>
+<tr><td>0.40</td><td>0.01368</td><td>0.00272</td><td>5.02</td><td>0.70</td><td>0.37</td></tr>
+<tr><td>0.60</td><td>0.02358</td><td>0.00609</td><td>3.87</td><td><b>0.72</b></td><td><b>0.44</b></td></tr>
+<tr><td>0.80</td><td>0.03539</td><td>0.01531</td><td>2.31</td><td>0.64</td><td>0.37</td></tr>
+</tbody></table></div>
+<p>세 조건이 모두 성립했습니다. occ_var는 t<sub>r</sub>와 함께 계속 커졌지만, ρ와 coverage는 t<sub>r</sub> = 0.6에서 가장 좋고 0.8에서는 다시 떨어졌습니다. 노이즈를 많이 넣을수록 좋은 게 아니라 중간 값(원고 기준 약 0.45–0.6)에 균형점이 있었습니다.</p>
+
+<h3 class="n-h3">2. 실제 실내 장면 (bedroom, study)</h3>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>장면</th><th>occ/vis</th><th>occ_var 증가</th><th>ρ</th><th>Coverage</th></tr></thead>
+<tbody>
+<tr><td>bedroom (PSNR ≈ 26 dB)</td><td>1.31 → 1.57</td><td>4.8배</td><td>0.44 → 0.57</td><td>0.30 → 0.78</td></tr>
+<tr><td>study</td><td>2.68 → 2.57 (모든 단계 2.5 이상)</td><td>2.9배</td><td>0.56 → 0.65</td><td>0.33 → 0.66</td></tr>
+</tbody></table></div>
+<p class="media-note">t<sub>r</sub> 0.05 → 0.8 기준. 두 방 모두 세 조건이 성립했습니다.</p>
+
+<h3 class="n-h3">3. 같은 모델의 결정적 모드 vs 생성 모드 (bedroom)</h3>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>모드</th><th>Diversity (std)</th><th>Best-of-N L1</th><th>Mean L1</th><th>Coverage</th><th>ρ</th></tr></thead>
+<tbody>
+<tr><td>결정적 (t<sub>r</sub> = 0.05)</td><td>0.019</td><td>0.0663</td><td>0.0650</td><td>0.30</td><td>0.44</td></tr>
+<tr><td>생성 (t<sub>r</sub> = 0.4)</td><td>0.024</td><td>0.0635</td><td>0.0647</td><td>0.42</td><td>0.50</td></tr>
+<tr><td>생성 (t<sub>r</sub> = 0.6)</td><td>0.032</td><td><b>0.0618</b></td><td>0.0645</td><td>0.56</td><td>0.52</td></tr>
+<tr><td>생성 (t<sub>r</sub> = 0.8)</td><td>0.047</td><td>0.0630</td><td>0.0664</td><td><b>0.77</b></td><td>0.55</td></tr>
+</tbody></table></div>
+<p>한 번 예측했을 때의 오차(Mean L1 ≈ 0.065)는 거의 그대로였습니다. t<sub>r</sub>는 평균 예측을 더 정확하게 만들지는 않고, 그럴듯한 결과의 범위를 넓혔습니다. 그 결과 coverage가 0.30에서 0.77로(약 2.6배) 늘었고, best-of-N 오차는 t<sub>r</sub> = 0.6에서 최대 6.8% 줄었습니다.</p>
+
+<h3 class="n-h3">4. 설정을 바꿔도 유지되는지 (bedroom, t<sub>r</sub> = 0.6)</h3>
+<p>샘플 수 N ∈ {4, 8, 16}과 가림 크기(한 변 비율 0.2, 0.3, 0.4)를 바꾼 9가지 조합에서 ρ는 0.47–0.55로 모두 양수였습니다. N을 바꿔도 ρ 변화는 최대 0.07이었고, occ/vis는 가림이 클수록 커졌습니다(0.57 → 1.47 → 2.75, N = 8).</p>
+
+<h2 class="n-h2" id="chair">한계: 복원이 거친 장면에서는 calibration이 안 됨</h2>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>t<sub>r</sub></th><th>occ_var</th><th>vis_var</th><th>occ/vis</th><th>ρ</th><th>Coverage</th></tr></thead>
+<tbody>
+<tr><td>0.05</td><td>0.0066</td><td>0.0063</td><td>1.05</td><td>−0.029</td><td>0.30</td></tr>
+<tr><td>0.20</td><td>0.0066</td><td>0.0063</td><td>1.05</td><td>−0.024</td><td>0.30</td></tr>
+<tr><td>0.40</td><td>0.0068</td><td>0.0065</td><td>1.05</td><td>−0.017</td><td>0.30</td></tr>
+<tr><td>0.60</td><td>0.0072</td><td>0.0070</td><td>1.03</td><td>−0.007</td><td>0.31</td></tr>
+<tr><td>0.80</td><td>0.0090</td><td>0.0089</td><td>1.01</td><td>0.009</td><td>0.33</td></tr>
+</tbody></table></div>
+<p>NeRF-synthetic chair는 복원 자체가 거칠고, 학습한 기준 시점에서 멀어지면 결과가 무너졌습니다. t<sub>r</sub>를 올리면 occ_var는 여전히 커졌지만, 불확실성이 가려진 곳에 몰리지 않았고(occ/vis ≈ 1) 실제 오차와도 맞지 않았습니다(ρ ≈ 0). 원고에서는 이를 “t<sub>r</sub>는 불확실성의 크기는 조절하지만, 그 불확실성이 실제 오차를 가리키려면 복원이 충분히 충실해야 한다”는 작동 조건으로 정리했습니다. 이번 실험 장면에서는 occ/vis가 1.1보다 작으면 calibration이 되지 않았습니다.</p>
+
+<h2 class="n-h2" id="limits">그 밖의 한계</h2>
+<ul class="n-list">
+<li><b>백본 1개</b>: RenderDiffusion 구조 하나로만 실험했습니다. 다른 구조에서도 같은지는 확인하지 않았습니다.</li>
+<li><b>장면별 학습</b>: 모든 모델을 장면마다 따로 학습했습니다.</li>
+<li><b>분산 지표의 가정</b>: 픽셀 분산은 예측 분포가 가우시안일 때만 정확한 요약이라, 여러 갈래의 복원이 나오는 경우에는 전체 퍼짐 정도의 대략적인 값으로만 봐야 합니다.</li>
+<li><b>원고 안 수치 차이</b>: bedroom의 같은 조건 값이 원고의 두 표 사이에서 0.01–0.02 다르게 적혀 있습니다(예: t<sub>r</sub> = 0.8 coverage 0.78과 0.77). 이 페이지는 각 표의 값을 그대로 옮겼습니다.</li>
+</ul>
+
+  </div>
+  <nav class="n-pager"><a href="uv.html">← UV 자동 보정</a><span></span></nav>
+</main>
+</body>
+</html>

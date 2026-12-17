@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPI-aware cVAE 유전자 발현 데이터 생성 | 강지민</title>
+<meta name="description" content="STRING PPI 네트워크 정규화와 라벨 조건화(cVAE)로 합성 유전자 발현 데이터의 분산·상호작용 구조·질환/정상 차이를 재현한 1인 연구">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="강지민 포트폴리오">
+<meta property="og:title" content="PPI-aware cVAE 유전자 발현 데이터 생성 | 강지민">
+<meta property="og:description" content="STRING PPI 네트워크 정규화와 라벨 조건화(cVAE)로 합성 유전자 발현 데이터의 분산·상호작용 구조·질환/정상 차이를 재현한 1인 연구">
+<meta property="og:url" content="https://rkdwlals.github.io/projects/vae.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../notion.css">
+</head>
+<body>
+<header class="n-top"><span class="n-crumb"><a href="../index.html">강지민 포트폴리오</a> / VAE 유전자 발현 데이터 생성</span><a class="n-top-link" href="https://github.com/rkdwlals" target="_blank" rel="noopener">GitHub</a></header>
+<main class="n-page detail">
+  <h1 class="n-title">PPI-aware cVAE 기반 합성 유전자 발현 데이터 생성</h1>
+  <div class="n-props">
+<div class="n-prop"><div class="n-prop-k">기간</div><div class="n-prop-v">2025.12 – 2026.08</div></div>
+<div class="n-prop"><div class="n-prop-k">분류</div><div class="n-prop-v"><span class="n-tag c-blue">연구</span><span class="n-tag c-purple">생성 모델</span></div></div>
+<div class="n-prop"><div class="n-prop-k">형태</div><div class="n-prop-v">1인 개인 연구 · G-lamp 사업 · Immervis Lab 학부연구생</div></div>
+<div class="n-prop"><div class="n-prop-k">도구</div><div class="n-prop-v">Python, PyTorch, STRING DB, Random Forest(평가)</div></div>
+<div class="n-prop"><div class="n-prop-k">한 줄 소개</div><div class="n-prop-v">평균만 맞추던 VAE를, 유전자별 분산·유전자 간 상호작용 구조·질환/정상 차이까지 재현하도록 단계별로 고친 연구</div></div>
+  </div>
+  <a class="n-back" href="../index.html#vae">◀ 돌아가기</a>
+  <div class="n-body">
+
+<div class="n-metrics">
+<div class="n-metric"><b>0.673 → 0.934</b><span class="k">분산 프로파일 Pearson r</span><span class="d">기본 VAE → 최종 모델</span></div>
+<div class="n-metric"><b>0.969</b><span class="k">PPI 엣지 상관 r</span><span class="d">상호작용 유전자쌍의 공발현 구조 보존</span></div>
+<div class="n-metric"><b>0.000 → 0.843</b><span class="k">DEG Jaccard</span><span class="d">일반 VAE → 최종 모델</span></div>
+<div class="n-metric"><b>0.906 → 1.000</b><span class="k">AUC (n=10)</span><span class="d">실제만 → 실제 + 합성 데이터</span></div>
+</div>
+
+<h2 class="n-h2" id="problem">해결하고자 한 문제</h2>
+<p>질환 전사체 연구는 공개 코호트가 적고 한 코호트가 100명 이하인 경우가 많아, 작은 데이터로는 딥러닝 학습이 불안정합니다. 그래서 VAE로 합성 유전자 발현 데이터를 만들어 부족한 표본을 보완하려 했습니다. 처음 만든 기본 VAE는 유전자별 평균은 잘 맞췄지만, 유전자별 분산(분산 프로파일 r 0.673)과 유전자 간 상호작용 구조, 질환군과 정상군의 차이는 재현하지 못했습니다.</p>
+
+<h2 class="n-h2" id="terms">주요 용어</h2>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>용어</th><th>뜻</th></tr></thead>
+<tbody>
+<tr><td>PPI</td><td>Protein-Protein Interaction, 단백질 간 상호작용. 상호작용하는 유전자쌍은 발현값도 비슷하게 움직이는 경향이 있음</td></tr>
+<tr><td>cVAE</td><td>Conditional VAE. 클래스 라벨(질환/정상)을 조건으로 받아 클래스별 데이터를 생성</td></tr>
+<tr><td>HVG</td><td>Highly Variable Gene. 샘플 간 발현 차이가 큰 유전자 (상위 2,000개 사용)</td></tr>
+<tr><td>DEG</td><td>질환군과 정상군 사이에 발현이 유의하게 다른 유전자</td></tr>
+<tr><td>DEG Jaccard</td><td>합성 데이터의 DEG 집합과 실제 DEG 집합의 교집합 / 합집합 (0~1)</td></tr>
+<tr><td>Fold-change 방향 일치</td><td>DEG가 질환군에서 올라가는지 내려가는지가 실제와 같은 비율</td></tr>
+<tr><td>AUC</td><td>분류 성능 지표 (0.5 = 무작위, 1.0 = 완벽). Random Forest, LOO-CV로 측정</td></tr>
+</tbody></table></div>
+
+<h2 class="n-h2" id="pipeline">데이터와 학습 구조</h2>
+<ol class="n-flow">
+<li><b>전처리</b><span>log₂(CPM+1) → 상위 2,000 HVG → z-score</span></li>
+<li><b>STRING PPI 연동</b><span>방향 엣지 70,572개</span></li>
+<li><b>1단계: AE 사전학습</b><span>200 에폭, β = 0, λ<sub>PPI</sub> = 0.01</span></li>
+<li><b>2단계: cVAE 본 학습</b><span>600 에폭, β 0 → 0.2 선형 어닐링, 라벨 조건화 + PPI 정규화</span></li>
+<li><b>생성</b><span>클래스별 사후 분포에서 샘플링, 200개 생성</span></li>
+</ol>
+<p>모델은 인코더 FC [512, 256], 잠재 공간 16차원, 디코더 FC [256, 512]이고, 인코더와 디코더 모두 라벨을 함께 받습니다. 손실 함수는 <b>ℒ = ℒ<sub>recon</sub>(MSE) + β·ℒ<sub>KL</sub> + λ<sub>PPI</sub>·ℒ<sub>PPI</sub></b>로, ℒ<sub>PPI</sub>는 STRING DB에서 상호작용한다고 알려진 유전자쌍의 발현값이 비슷하게 유지되도록 하는 smoothness 정규화입니다.</p>
+
+<h2 class="n-h2" id="stages">4단계로 고친 과정</h2>
+<div class="n-table-wrap"><table class="n-table">
+<thead><tr><th>단계</th><th>바꾼 것</th><th>관찰한 결과</th></tr></thead>
+<tbody>
+<tr><td>① 기본 VAE</td><td>–</td><td>분산 재현 실패 (분산 r 0.673)</td></tr>
+<tr><td>② PPI 정규화 (엣지 152개)</td><td>PPI loss 추가</td><td>합성 데이터의 엣지 상관이 0.981로 실제(0.490)의 약 2배. 해당 유전자쌍의 발현값이 같은 값으로 몰림. Early Stopping을 써도 풀리지 않음</td></tr>
+<tr><td>③ STRING DB 전체 연동 (엣지 70,572개)</td><td>PPI 네트워크를 전체로 확장</td><td>합성 엣지 상관 0.451로 실제(0.490)에 가까워짐. PPI 상관 0.958</td></tr>
+<tr><td>④ 라벨 조건화 + 사후 샘플링</td><td>cVAE로 바꾸고 클래스별 사후 분포에서 샘플링</td><td>DEG Jaccard 0.843, Fold-change 방향 100% 일치</td></tr>
+</tbody></table></div>
+<p>②에서 본 현상을 연구 자료에서는 “PPI Overfitting”이라고 불렀습니다. 엣지가 적으면 정규화 기울기가 소수 유전자에 몰려 그 유전자쌍의 발현값이 같은 값으로 수렴하는 것으로 해석했습니다. 다만 비교한 것은 엣지 152개와 70,572개 두 조건뿐이라, 엣지가 몇 개 이상이면 괜찮은지는 확인하지 않았습니다.</p>
+
+<h2 class="n-h2" id="fix">기술적 문제와 해결: PPI loss가 0이었다</h2>
+<p><strong>문제</strong> PPI loss를 넣었는데 loss 값이 0이었습니다.</p>
+<p><strong>원인</strong> 발현 데이터는 Ensembl ID, STRING DB는 Gene Symbol을 써서, 선택한 유전자 2,000개 중 PPI 네트워크와 매칭된 것이 10개뿐이었습니다. 제약이 실제로는 거의 작동하지 않고 있었습니다.</p>
+<p><strong>해결</strong> ID 변환으로 두 체계를 맞춰 매칭을 1,867개(HVG의 약 93.4%)까지 늘렸습니다.</p>
+
+<h2 class="n-h2" id="result">결과 (최종 모델)</h2>
+<h3 class="n-h3">합성 데이터 충실도</h3>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>지표</th><th>뜻</th><th>값</th><th>목표</th></tr></thead>
+<tbody>
+<tr><td>평균 발현 Pearson r</td><td>유전자별 평균 발현량이 실제와 얼마나 같은지</td><td><b>0.9995</b></td><td>≥ 0.95</td></tr>
+<tr><td>분산 프로파일 Pearson r</td><td>유전자별 발현 변동 폭을 얼마나 재현하는지</td><td><b>0.9339</b></td><td>≥ 0.80</td></tr>
+<tr><td>PPI 엣지 상관 r</td><td>상호작용 유전자쌍의 공발현 구조를 얼마나 보존하는지</td><td><b>0.9692</b></td><td>≥ 0.90</td></tr>
+<tr><td>엣지 부호 일치율</td><td>유전자쌍 35,286개 중 공발현 방향(양/음)이 실제와 같은 비율</td><td><b>93.2%</b></td><td>–</td></tr>
+</tbody></table></div>
+
+<h3 class="n-h3">질환/정상 차이(DEG) 보존</h3>
+<ul class="n-list">
+<li>DEG Jaccard 0.843: 합성 DEG 1,013개, 실제 DEG 1,090개, 공유 962개</li>
+<li>공유 DEG 962개 모두 Fold-change 방향 일치 (100%)</li>
+<li>라벨 없는 일반 VAE는 DEG Jaccard 0.000 (n = 6, 10, 20 모든 조건). 라벨이 없으면 클래스별 차이가 학습 중에 지워졌습니다.</li>
+</ul>
+
+<h3 class="n-h3">데이터가 적을 때 분류 성능 보완</h3>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>실제 샘플 수</th><th>n=10</th><th>n=14</th><th>n=20</th><th>n=28</th><th>n=36</th><th>n=44</th><th>n=57</th></tr></thead>
+<tbody>
+<tr><td>ΔAUC (합성 추가)</td><td><b>+0.094</b></td><td>+0.050</td><td>+0.016</td><td>+0.008</td><td>+0.005</td><td>+0.001</td><td>0.000</td></tr>
+</tbody></table></div>
+<p>실제 데이터가 적을수록 합성 데이터를 더했을 때 AUC가 많이 올랐고(n=10에서 0.906 → 1.000), 실제 데이터 57개를 다 쓸 때는 차이가 없었습니다.</p>
+
+<h3 class="n-h3">다른 방법과 비교 (n=10)</h3>
+<div class="n-table-wrap"><table class="n-table num">
+<thead><tr><th>방법</th><th>DEG Jaccard</th><th>ΔAUC</th></tr></thead>
+<tbody>
+<tr><td>SMOTE</td><td>0.642</td><td>+0.092</td></tr>
+<tr><td>일반 VAE</td><td>0.000</td><td>−0.092</td></tr>
+<tr><td>PPI-aware cVAE (이 연구)</td><td>0.628</td><td>+0.088</td></tr>
+</tbody></table></div>
+<p>n=10 조건에서는 SMOTE와 비슷한 수준이었습니다. 연구 자료에서는 SMOTE가 실제 샘플을 보간해 재식별 위험이 있다는 점을 차이로 들었지만, 이 연구에서 프라이버시를 직접 측정하지는 않았습니다(아래 한계 참고).</p>
+
+<h3 class="n-h3">다른 코호트 4개에서 확인</h3>
+<p>주 데이터셋 외에 공개 코호트 4개(RNA-seq 2개, Microarray 2개)에서도 Fold-change 방향 일치율 1.000, 외부 4개 평균 ΔAUC +0.153(n=10 보강 조건)이 나왔습니다. 외부 검증은 HVG 1,000개 / 400 에폭의 가벼운 설정으로 돌렸습니다.</p>
+
+<h2 class="n-h2" id="limits">한계와 향후 과제</h2>
+<ul class="n-list">
+<li><b>표본 수</b>: 주 데이터셋 실제 샘플이 57개라 잠재 공간 표현력에 한계가 있고, 분산이 큰 유전자는 여전히 실제보다 작게 추정합니다.</li>
+<li><b>프라이버시 평가 안 함</b>: 최근접 이웃 거리, 멤버십 추론 저항성을 측정하지 않았습니다.</li>
+<li><b>외부 검증 설정</b>: 외부 코호트는 가벼운 설정으로만 돌렸습니다. 풀 설정(HVG 2,000 / 600 에폭) 재실험이 남아 있습니다.</li>
+<li><b>비교 대상</b>: CTAB-GAN+ 같은 최신 GAN 계열과 직접 비교하지 않았습니다.</li>
+<li><b>자료 안 수치 차이</b>: n=10 ΔAUC가 샘플 수별 그래프에서는 +0.094, 방법 비교 표에서는 +0.088로 다르게 적혀 있습니다. 이 페이지는 각 표의 값을 그대로 옮겼습니다.</li>
+<li><b>공개 범위</b>: 데이터셋 이름과 원본 데이터는 공개하지 않습니다.</li>
+</ul>
+
+  </div>
+  <nav class="n-pager"><a href="llmwfc.html">← LLM–WFC 장애물 배치</a><a href="uv.html">UV 자동 보정 →</a></nav>
+</main>
+</body>
+</html>
